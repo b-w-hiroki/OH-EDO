@@ -18,7 +18,23 @@ function createWaysUI({state,display,btn,go,draw,label,nearby,place,prompt,sound
   const p=stats();
   return W.keys.find(k=>p.runs[k]&&stage(k)?.at===id);
  }
+ const ventures=()=>['merchant','dojo','monk'].map(k=>W.ventureOffer(state(),k)).filter(Boolean);
+ const ventureAt=id=>ventures().find(v=>v.at===id);
+ const ventureHint=v=>v.mode==='continue'?'続き':v.mode==='work'?'今日の仕事':'新しい相談';
+ const ventureCard=v=>btn('calling:'+v.key,art(v.key)+'<div class="venture-copy"><b>'+v.title+'</b><small>'+label(v.at)+' · '+ventureHint(v)+'</small></div>','›','venture-card');
+ function ventureList(){
+  const options=ventures(),owned=stats().ventures;
+  const rows=options.map(ventureCard).join('');
+  const built=Object.values(owned).map(v=>'<div class="venture-note">'+v.name+'　'+label(v.host)+' × '+label(v.partner)+'</div>').join('');
+  display('ventures','縁から広がる仕事','<div class="venture-list">'+(rows||'<p class="small">今日は新しい相談がありません。</p>')+built+'</div>'+btn('ways','生き方の一覧へ'),false,true);
+ }
  function at(id){
+  const offer=ventureAt(id);
+  const ordinary=atOrdinary(id);
+  // New opportunity is visible on the street through the who/where of the offer.
+  return offer&&offer.mode!=='continue'?ventureCard(offer)+ordinary:ordinary;
+ }
+ function atOrdinary(id){
   const next=progress(id);
   if(id==='otaki'){
    const links=next?[track(next,stage(next))]:[];
@@ -41,13 +57,15 @@ function createWaysUI({state,display,btn,go,draw,label,nearby,place,prompt,sound
   const s=state(),p=stats();
   const tiles=W.keys.map(k=>{
    const done=p.last[k]?.day===s.day;
-   const news=done?'済':p.runs[k]&&stage(k)?'続':k==='hero'&&stage(k)?'訴':'';
+   const offer=W.ventureOffer(s,k);
+   const news=done?'済':p.runs[k]&&stage(k)?'続':k==='hero'&&stage(k)?'訴':offer?.mode==='start'?'縁':'';
    const hint=done?'本日はおしまい':news==='続'?label(stage(k).at)+'へ':k==='evil'&&!stage(k)?p.heat>=3?'詮議中':'仕官から':
-    k==='hero'?'証拠 '+p.proof.length+'種':k==='dojo'&&p.school?W.schools[p.school].split('・')[1]:tips[k];
+    offer?offer.title:k==='hero'?'証拠 '+p.proof.length+'種':k==='dojo'&&p.school?W.schools[p.school].split('・')[1]:tips[k];
    return btn('calling:'+k,art(k)+'<strong>'+W.names[k]+'<small>'+hint+'</small></strong>'+(news?'<em>'+news+'</em>':''),'','role-tile');
   }).join('');
   const detail=p.heat?'疑い '+p.heat+'/3':s.day+'日目';
   display('ways','身を立てる道<small>'+detail+'</small>','<div class="role-grid">'+tiles+'</div>'+
+   (ventures().length||Object.keys(p.ventures).length?btn('ventures','縁から広がる仕事',ventures().length?ventures().length+'件':'›','crafts'):'')+
    btn('paths','切り売り・版元・測量・試し畑','›','crafts'),false,true);
  }
  function proofStrip(p){
@@ -107,6 +125,7 @@ function createWaysUI({state,display,btn,go,draw,label,nearby,place,prompt,sound
   const p=stats(),s=state();
   const tag=[rec.earned?'＋'+rec.earned+'文':'',rec.proof?W.evidence[rec.proof]+'を入手':'',p.heat?'疑い '+p.heat+'/3':''].filter(Boolean);
   let more='';
+  if(rec.venture)more+='<div class="venture-note">'+p.ventures[k].name+'　町に看板が掛かった。</div>';
   if(k==='clerk'&&stage('evil'))more+=link('evil','菓子折りの誘い','悪代官');
   if(k!=='hero'&&(p.proof.length||p.heat)&&p.last.hero?.day!==s.day)
    more+=link('hero',stage('hero')?'白洲へ訴える':'消えたお救い米','証拠 '+p.proof.length+'種');
@@ -139,6 +158,7 @@ function createWaysUI({state,display,btn,go,draw,label,nearby,place,prompt,sound
  }
  function act(cmd,arg,shown){
   if(cmd==='ways')shelf();
+  else if(cmd==='ventures')ventureList();
   else if(cmd==='calling'&&W.keys.includes(arg)){
    if(arg==='hero'&&!stats().runs.hero&&stats().last.hero?.day!==state().day)dossier();
    else enter(arg);
@@ -147,5 +167,5 @@ function createWaysUI({state,display,btn,go,draw,label,nearby,place,prompt,sound
   else return false;
   return true;
  }
- return {act,at,hints,show,short,progress};
+ return {act,at,hints,show,short,progress,ventures,ventureAt,ventureCard};
 }

@@ -417,6 +417,38 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
  #body .role-tile strong small{font-size:12px}
 }
 
+/* 0.9: joint ventures become small, permanent details in the town. */
+.venture-sign{position:absolute;z-index:2;display:block;isolation:isolate;width:max-content;min-width:88px;transform:translateX(-50%);pointer-events:none;font-style:normal;--cloth:#304752;--cloth-seam:#23333b;--sign-edge:#533419;--sign-ink:#4d2e1d;--sign-wood:#d9b17e;--emblem:#e8d8ac}
+.venture-sign.v-dojo{--cloth:#80443a;--cloth-seam:#5a2827;--sign-wood:#d9b981;--emblem:#f1cd9d}
+.venture-sign.v-monk{--cloth:#67765c;--cloth-seam:#43533e;--sign-wood:#e0c18b;--emblem:#eee2bd}
+.venture-sign>b{position:relative;z-index:1;display:block;padding:2px 6px 3px;border:3px double var(--sign-edge);border-radius:2px;background:linear-gradient(96deg,#fff3ce20,#79512c15 48%,#fff3ce18),var(--sign-wood);box-shadow:0 2px 4px #2c211b99;color:var(--sign-ink);text-align:center;white-space:nowrap;letter-spacing:.03em;font:900 17px/1.15 var(--serif)}
+.venture-sign>i{position:relative;display:block;width:90%;height:21px;margin:-1px auto 0;transform-origin:50% 0;border-top:2px solid var(--sign-edge);background:repeating-linear-gradient(90deg,var(--cloth) 0,var(--cloth) calc(33.333% - 2px),var(--cloth-seam) calc(33.333% - 2px),#201a1800 calc(33.333% - 1px),#201a1800 33.333%);filter:drop-shadow(0 2px 1px #2c211b77);animation:venture-cloth 5.6s ease-in-out infinite}
+.venture-sign>i::after{content:"";position:absolute;top:5px;left:calc(50% - 5px);width:10px;height:10px;border:1.5px solid var(--emblem);border-radius:50%;opacity:.82}
+.venture-sign.v-dojo>i{animation-delay:-1.7s}
+.venture-sign.v-dojo>i::after{border-radius:1px;transform:rotate(45deg);width:8px;height:8px;left:calc(50% - 4px)}
+.venture-sign.v-monk>i{animation-delay:-3.2s}
+.venture-sign.v-monk>i::after{border-radius:50% 0 50% 0;transform:rotate(-45deg)}
+@keyframes venture-cloth{0%,100%{transform:skewX(-1deg) scaleY(.99)}50%{transform:skewX(3deg) scaleY(.92)}}
+
+/* Optional, compact catalogue for the venture dialogue; no extra artwork loaded. */
+.venture-list{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+#body button.venture-card{justify-content:flex-start;gap:10px;min-width:0;min-height:50px;padding:5px 10px 5px 5px;background:#fff6e4;border-color:#ccaf7d}
+.venture-card :is(.role-art,.face){flex:0 0 60px;width:60px;border-radius:5px;overflow:hidden}
+.venture-card .venture-copy{flex:1;min-width:0;display:grid;gap:2px}
+#body .venture-card b{font:700 16px/1.3 var(--serif);display:block}
+#body .venture-card small{font-size:12px;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+#body .venture-card span{margin:0;white-space:normal;color:inherit}
+#body .venture-card span:last-child:not(.venture-copy):not(.role-art):not(.face){font-size:12px}
+.venture-note{padding:9px 11px;border-left:3px solid #ac8258;border-radius:3px 7px 7px 3px;background:#efe1c9;color:#6b4a31;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:360px),(max-height:500px){
+ .venture-list{gap:5px}
+ #body button.venture-card{gap:7px;padding:4px 8px 4px 4px;min-height:44px}
+ .venture-card :is(.role-art,.face){flex-basis:48px;width:48px}
+ #body .venture-card b{font-size:15px}
+ .venture-note{padding:6px 8px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.venture-sign>i{animation:none}}
+
 /* Optional artwork */
 .resident[data-id="cat"] .sprite{background-image:url(art/mike.webp)}
 .woodcut{background-image:url(art/michi.webp)}

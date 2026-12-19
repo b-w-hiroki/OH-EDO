@@ -175,7 +175,7 @@ const Meet=(()=>{
    (id==='child'?'おいらも芋粥を運ぶよ。一杯ずつ、こぼさずにね。':'今朝も源太と芋粥を配ったよ。あんたのおかげだね。'):
    (id==='child'?'お澄さんと種芋の番だ。春が待ち遠しいなあ。':'ここに源太と種芋を取ってあるよ。次に植えるときの分さ。')};
   if(pair?.from===id)return {line:people[pair.to].name+'と一緒なら、もう大丈夫。お前さんのおかげだよ。'};
-  const memory=ways.memory(s,id)||michi.memory(s,id);
+  const memory=(ways.profile(s).heat?ways.memory(s,id):'')||ways.ventureTalk(s,id)||ways.memory(s,id)||michi.memory(s,id);
   if(memory)return {line:memory};
   if(h)return {line:h.how==='tie'?from.name+'とは、もう二人でやれるよ。たろうのおかげだね。':from.name+'の使いで来た、たろうだね。'+p.again};
   const tip={osumi:'井戸の源太、桶を抱えて困っていたよ。',otaki:'熊さんが売り先を探していたよ。',kinu:'橋や路地で飛脚を見かけたら、声をかけておくれ。'};

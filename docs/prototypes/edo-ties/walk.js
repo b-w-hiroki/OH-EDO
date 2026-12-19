@@ -16,10 +16,10 @@
  let visitPath='',customer='';
  let lastTransform='',camX=0,camY=0,width=0,height=0,scale=1,shown='',noticeTimer,dirty=false;
  // Import once. The previous game must never overwrite or reinterpret this version's log.
- const storage='oh-edo-walk-2',legacy='oh-edo-walk-1';
+ const storage='oh-edo-walk-3',legacy=['oh-edo-walk-2','oh-edo-walk-1'];
  try{
   baseline=localStorage.getItem(storage);
-  const saved=JSON.parse(baseline??localStorage.getItem(legacy));
+  const saved=JSON.parse(baseline??localStorage.getItem(legacy[0])??localStorage.getItem(legacy[1]));
   if(saved){
    game=Meet.resume(saved.state);
    if(saved.pos&&Number.isFinite(saved.pos.x)&&Number.isFinite(saved.pos.y)&&Roads.inside(saved.pos))player={x:saved.pos.x,y:saved.pos.y};
@@ -83,6 +83,14 @@
  }
  function landmarks(){
   world.querySelector('.dojo-board')?.remove();
+  world.querySelectorAll('.venture-sign').forEach(el=>el.remove());
+  for(const v of Meet.ways.ventureSites(game)){
+   const el=document.createElement('i'),name=document.createElement('b');
+   el.className='venture-sign v-'+v.key;
+   el.setAttribute('aria-hidden','true');name.textContent=v.name;
+   el.append(name,document.createElement('i'));
+   xy(el,v);world.append(el);
+  }
   const school=Meet.ways.profile(game).school;
   if(school){
    const sign=document.createElement('i');
@@ -128,9 +136,9 @@
   el.setAttribute('aria-label',label(id)+(spots[id]?'を調べる':'に話しかける'));
   el.style.cssText='--size:'+size+'px;--phase:'+(-.58*ids.indexOf(id))+'s;'+(people[id]?pose(id):'');
   xy(el,p);el.style.zIndex=Math.round(p.y);
-  const route=life.at(id)[0],letter=book.target()===id,trade=ways.progress(id);
-  const icon=task?'ここ！':visitor?'おーい！':letter?'文':trade?ways.short[trade]:linked?'縁':route?life.short[route]:ready&&game.met.includes(id)?'！':'•••';
-  const kind=task?'aim':visitor?'new':letter?'story':trade?'career':linked?'partner':route?'career':icon==='！'?'new':'quiet';
+  const route=life.at(id)[0],letter=book.target()===id,trade=ways.progress(id),venture=ways.ventureAt(id);
+  const icon=task?'ここ！':visitor?'おーい！':letter?'文':trade?ways.short[trade]:venture?'縁':linked?'縁':route?life.short[route]:ready&&game.met.includes(id)?'！':'•••';
+  const kind=task?'aim':visitor?'new':letter?'story':trade?'career':venture?'partner':linked?'partner':route?'career':icon==='！'?'new':'quiet';
   const sprite=spots[id]&&id!=='cat'?'<i class="parcel">'+(id==='paper'?'瓦版':'反物')+'</i>':'<i class="sprite"></i>';
   el.innerHTML=sprite+'<span class="call '+kind+'" aria-hidden="true">'+icon+'</span>';
   world.append(el);cast.set(id,el);anchors.set(id,{x:p.x,y:p.y});
@@ -499,7 +507,9 @@
   }else if(last?.day===game.day-1){
    const to=jobs[last.id].to;
    toast(Meet.offers(game,to).length?label(to)+'が、またあんたに頼みたいって。':'新しい朝。今日は誰に会おう？',3200);
-  }else toast('風の気持ちいい朝だ。');
+  }else {const v=ways.ventures().find(x=>x.mode==='start');
+   toast(v?label(v.at)+'「たろう、新しい話があるんだ」':'風の気持ちいい朝だ。',v?4000:2600);
+  }
  }
  const flavors=['桜','白','草'];
  const levelName=['屋台の手伝い','たろうの団子屋','評判の団子屋','花の名物屋台'];
@@ -612,7 +622,7 @@
    '<p class="small">赤が現在地。会いたい人を選んで歩こう。</p>'+
    (unheard()?btn('go:'+game.guest.id,'呼んでいた'+label(game.guest.id)+'のところへ','›'):'')+
    (goal?btn('go:'+goal,'今の頼み　'+label(goal)+'へ','›','main'):'')+
-   ways.hints()+book.hint()+life.hints()+request+
+   ways.hints()+ways.ventures().filter(v=>v.mode!=='continue').map(ways.ventureCard).join('')+book.hint()+life.hints()+request+
    '<div class="townsfolk">'+btn('go:stall',cartPicture(Y.level(game))+'<div>団子屋台<small>表通り　'+(Y.sale(game)?'済':Y.owned(game)?'商い':'手伝い')+'</small></div>')+roster().map(id=>btn('go:'+id,face(id)+'<div>'+label(id)+
     '<small>'+speaker(id).where+(Meet.offers(game,id).length?'　頼み':'')+'</small></div>')).join('')+'</div>';
  }
@@ -625,7 +635,10 @@
    return '<section class="log">'+h.day+'日目　'+j.title+'<b>'+face(j.from)+label(j.from)+(isPair?' × ':' → ')+face(j.to)+label(j.to)+'</b>'+
     '<p class="small">'+(isPair?'二人で続ける縁':'手間賃 '+h.earned+'文')+'　'+Meet.reply(game,h)+'</p></section>';
   }).join('');
-  return header+shopSummary()+(game.met.length?list:'<p>気になる人に声をかけよう。</p>')+current+log;
+  const built=Object.values(Meet.ways.profile(game).ventures);
+  const connections=built.length?'<h2>町に残した仕事</h2><div class="venture-list">'+built.map(v=>
+   '<div class="venture-note"><strong>'+v.name+'</strong><div class="chain">'+btn('go:'+v.host,face(v.host)+label(v.host))+btn('go:'+v.partner,face(v.partner)+label(v.partner))+'</div></div>').join('')+'</div>':'';
+  return header+shopSummary()+connections+(game.met.length?list:'<p>気になる人に声をかけよう。</p>')+current+log;
  }
  function panel(id){
   if(id==='menu'){

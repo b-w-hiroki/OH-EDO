@@ -21,9 +21,9 @@ function verify(html){
  const scripts=Array.from(html.matchAll(/<script(?: defer src="([^"]+)")?>([\s\S]*?)<\/script>/g),
   ([,file,inline])=>({file:file||'OH-EDO-walk.html',code:file?read(file):inline}));
  assert.equal(scripts.length,12);
- const keyV1='oh-edo-walk-1',keyV2='oh-edo-walk-2';
- function boot(raw=null,legacy=null){
-  const data=new Map([[keyV2,raw],[keyV1,legacy]]);
+ const keyV1='oh-edo-walk-1',keyV2='oh-edo-walk-2',keyV3='oh-edo-walk-3';
+ function boot(raw=null,legacy=null,v2=null){
+  const data=new Map([[keyV3,raw],[keyV2,v2],[keyV1,legacy]]);
   const nodes=new Map([...html.split('<script>',1)[0].matchAll(/\sid="([^"]+)"/g)].map(([,id])=>[id,node()]));
   const by=id=>nodes.get(id),window=node();
   const document=Object.assign(node(),{getElementById:by,createElement:node,hidden:false});
@@ -39,7 +39,7 @@ function verify(html){
    cancelAnimationFrame(id){frames.delete(id)}
   });
   for(const {file,code} of scripts)vm.runInContext(code,ctx,{filename:file});
-  return {by,stage,pad,box,window,document,frames,data,getRaw:()=>data.get(keyV2),
+  return {by,stage,pad,box,window,document,frames,data,getRaw:()=>data.get(keyV3),
    now:()=>clock,skip:n=>clock+=n};
  }
  const {by,stage,pad,box,window,document,frames,now,skip,getRaw}=boot();
@@ -110,10 +110,13 @@ function verify(html){
  const v1=JSON.stringify(old),migration=boot(null,v1);
  assert.equal(migration.data.get(keyV1),v1);
  assert.deepEqual(JSON.parse(migration.getRaw()),saved());
- const resumed=boot(getRaw(),'{corrupt older save');
+ const v2=boot(null,'{corrupt v1 save',getRaw());
+ assert.equal(v2.data.get(keyV2),getRaw());
+ assert.deepEqual(JSON.parse(v2.getRaw()),saved());
+ const resumed=boot(getRaw(),'{corrupt older save','{corrupt v2 save');
  assert.equal(resumed.by('hero').style.translate,x+'px '+y+'px');
  // Another window has saved this version. Neither key may be overwritten.
- migration.data.set(keyV2,'newer record');
+ migration.data.set(keyV3,'newer record');
  migration.window.fire('keydown',{key:'ArrowLeft'});
  for(let i=0;i<3;i++){
   const [[id,fn]]=migration.frames;migration.frames.delete(id);

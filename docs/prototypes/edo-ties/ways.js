@@ -6,7 +6,7 @@ function createWays(people){
  const names={merchant:'商人',monk:'僧侶',ronin:'野武士',dojo:'道場・流派',courier:'飛脚',clerk:'役人・代官',evil:'悪代官',hero:'悪代官退治'};
  const evidence={books:'帳簿',voice:'証言',cargo:'荷印'};
  const fresh=()=>({heat:0,proof:[],school:'',ranks:Object.fromEntries(keys.map(k=>[k,0])),
-  title:'',last:{},runs:{},judgment:''});
+  title:'',last:{},runs:{},judgment:'',first:{},guardDay:0,ventures:{}});
  function add(p,r){
   const k=r.key;
   if(!r.role){
@@ -15,6 +15,10 @@ function createWays(people){
    return;
   }
   delete p.runs[k];p.last[k]=r;p.ranks[k]++;p.title=r.role;
+  p.first[k]??=r.day;
+  if(k==='ronin'&&r.proof==='cargo'&&!p.guardDay)p.guardDay=r.day;
+  if(r.venture)p.ventures[k]={...r.venture,day:r.day,visits:0};
+  if(r.ventureWork&&p.ventures[k])p.ventures[k].visits++;
   if(r.school)p.school=r.school;
   if(r.proof&&!p.proof.includes(r.proof))p.proof.push(r.proof);
   p.heat=Math.min(3,Math.max(0,p.heat+r.heat));
@@ -39,8 +43,12 @@ function createWays(people){
    const r=p.runs[key];
    runs[key]={day:r.day,steps:r.steps.slice()};
   }
-  for(const key of Object.keys(p.last))last[key]={...p.last[key]};
-  return {...p,runs,last,proof:p.proof.slice(),ranks:{...p.ranks}};
+  for(const key of Object.keys(p.last)){
+   const r=p.last[key];
+   last[key]={...r,...(r.venture?{venture:{...r.venture}}:{})};
+  }
+  const ventures=Object.fromEntries(Object.entries(p.ventures).map(([k,v])=>[k,{...v}]));
+  return {...p,runs,last,ventures,first:{...p.first},proof:p.proof.slice(),ranks:{...p.ranks}};
  }
  const task=(at,title,text,options,html='')=>({at,title,text,options,html});
  const option=(id,label,hint='',end)=>({id,label,hint,end});
@@ -131,12 +139,132 @@ function createWays(people){
     [option('rescue','町人たちに米を返す','義人',reward('江戸の義人',7,judgment+'町のみんなが戸口で待っていた。')),
      option('office','後任の代官を引き受ける','仕官',reward('代官',5,judgment+'今度は自分の判で町を守る番だ。'))]);
  }
+ // Shared ventures use only the chronological career log. Founding choices
+ // become enduring town landmarks; later work earns a day's role, never a
+ // second payment on top of the original role. No startup fee is charged:
+ // the two experienced partners contribute the boat, materials or room.
+ const ventures={
+  merchant:{
+   host:'otaki',partner:'boat',x:1254,y:413,need:'courier',
+   start:'荷問屋を開く相談',intro:'辰さんの舟と、お滝の得意先をつなごう。',
+   discuss:'舟と荷の約束',question:'辰「舟は任せてくれ。大口の荷を毎朝運ぶか、小さな店も乗せるかい？」',
+   modes:{
+    earn:{name:'河岸問屋',at:'otaki',choice:'大口の荷を請ける',hint:'10文・大商い',found:'お滝が荷札に店の印を押した。辰の舟が、毎朝の荷を運ぶことになった。',proof:''},
+    care:{name:'共同問屋',at:'osumi',choice:'小さな店の荷もまとめる',hint:'5文・町の帳簿',found:'お澄が小さな店の荷札を集めた。みんなで使える舟便が始まった。',proof:'books'}
+   },work:'舟便の荷を引き受ける',
+   service:{
+    earn:{at:'boat',title:'大口の定期便',line:'辰「大口の荷は揃った。今日の空きにも荷を積めるぞ」',choice:'空きも商家の荷で埋める',earned:10,done:'辰と積み荷を送り出した。大きな商いになった。',care:'困った店の荷を載せる',aid:5,pledge:'小さな店にも舟便が届いた。帳簿を預かった。',proof:'books'},
+    care:{at:'osumi',title:'町の共同便',line:'お澄「小さな店から荷札が集まった。今日はどんな便にする？」',choice:'取りまとめ賃を受け取る',earned:7,done:'共同便の手間賃を分け合った。',care:'困っている店を先に載せる',aid:2,pledge:'店を休まずに済んだと皆が礼を言った。帳簿を預かった。',proof:'books'}
+   },
+   talk:{
+    earn:{otaki:'河岸問屋の荷札がまた増えたよ。辰さんに舟を頼もう。',boat:'河岸問屋の印を見れば、河岸の者はあんたの荷だとすぐ分かる。'},
+    care:{otaki:'共同問屋の評判だよ。小さな店まで舟便を頼むようになったね。',boat:'共同問屋の舟を待っている店がある。あんたの顔で続けられる便だ。'}
+   }
+  },
+  dojo:{
+   host:'kuma',partner:'boat',x:973,y:421,need:'guard',
+   start:'門弟たちの組を作る相談',intro:'身につけた武芸を、弟子たちと町で役立てよう。',
+   discuss:'門弟に任せる役目',question:'辰「門弟も頼もしくなった。荷駄の護衛か、町の夜回りか、どちらを務める？」',
+   modes:{
+    earn:{name:'門弟護衛組',at:'otaki',choice:'荷駄を守る組にする',hint:'9文・護衛の契約',found:'お滝と護衛の契約を結んだ。門弟にも分け前が渡り、仕事を任せられるようになった。',proof:'cargo'},
+    care:{name:'町の見回り組',at:'sue',choice:'町を見回る組にする',hint:'4文・町の安心',found:'おかみさんが門弟の組を町内に紹介した。夜道を恐れていた人も安心した。',proof:'voice'}
+   },work:'門弟と勤めに出る',
+   service:{
+    earn:{at:'boat',title:'荷駄の護衛',line:'辰「門弟と一緒に、大事な荷を無事に通してくれ」',choice:'隊を組んで商家の荷を守る',earned:9,done:'門弟が声を掛け合い、荷車は無事に河岸へ着いた。',care:'お救い米を優先して守る',aid:4,pledge:'米の荷を町へ届け、蔵の荷印を写した。',proof:'cargo'},
+    care:{at:'sue',title:'町の夜回り',line:'おかみさん「今夜もあんたと門弟がいれば安心だね」',choice:'組で見回りを引き受ける',earned:6,done:'町の人が夜番の謝礼を出し合ってくれた。',care:'不安な家を訪ねて話を聞く',aid:1,pledge:'灯りが消えた軒先で話を聞いた。米の噂の証言を預かった。',proof:'voice'}
+   },
+   talk:{
+    earn:{kuma:'門弟護衛組をよく鍛えてくれた。今度はあいつらにも仕事を任せてやろう。',boat:'門弟護衛組には、安心して荷を任せられるぜ。'},
+    care:{kuma:'町の見回り組のおかげで、店を閉める時刻が来ても安心だ。',boat:'夜回りの足音を聞くと、舟を降りる人もほっとするようだ。'}
+   }
+  },
+  monk:{
+   host:'kinu',partner:'sue',x:1101,y:179,need:'clerk',
+   start:'寺で人を支える相談',intro:'寺で聞いた声と、お役所で学んだ米の差配を結ぼう。',
+   discuss:'寺の一間をどう使う',question:'おかみさん「寺の一間を借りられるよ。手習いの場にするか、米のない人を迎えるかね？」',
+   modes:{
+    earn:{name:'寺子屋',at:'child',choice:'手習いの部屋を開く',hint:'6文・学びの場',found:'源太が初めて自分の名を書いた。手習いの部屋に子らの声が響く。',proof:''},
+    care:{name:'施米所',at:'osumi',choice:'米を分かち合う場を開く',hint:'3文・町の証言',found:'お澄が釜に火を入れた。困ったときに立ち寄れる一間が町にできた。',proof:'voice'}
+   },work:'寺の仲間と一日を過ごす',
+   service:{
+    earn:{at:'child',title:'手習いの日',line:'源太「今日はおいらも、下の子たちに教えてみるよ！」',choice:'手習いの子を受け持つ',earned:7,done:'源太たちが字を写した。師匠への謝礼を受け取った。',care:'払えない子にも教える',aid:2,pledge:'通えずにいた子も筆を持てた。親から町の証言を聞いた。',proof:'voice'},
+    care:{at:'osumi',title:'施米の日',line:'お澄「寺に集めた米、今日はどう分けようかね？」',choice:'米を量り分ける',earned:5,done:'集めた米を分けた。寺から手間賃を受け取った。',care:'困っている家まで届ける',aid:0,pledge:'外に出られない人にも米を届けた。町の証言を聞いた。',proof:'voice'}
+   },
+   talk:{
+    earn:{kinu:'寺子屋の子らが、昨日覚えた字を見せてくれたよ。',sue:'寺子屋に子を通わせたいという親が、長屋にも増えてね。'},
+    care:{kinu:'施米所を頼る人が、少しずつ自分から手伝いに来てくれるね。',sue:'米がない晩も長屋で助け合えるようになった。あんたが結んだ縁だね。'}
+   }
+  }
+ };
+ function unlocked(day,k,p){
+  const v=ventures[k];
+  if(!v||p.heat>=2||!p.first[k]||p.first[k]>=day)return false;
+  const other=v.need==='guard'?p.guardDay:p.first[v.need];
+  return !!other&&other<day;
+ }
+ function ventureStarted(run){return ['ventureStart','ventureWork'].includes(run.steps[0])}
+ function ventureStage(k,run,p){
+  const v=ventures[k];
+  if(run.steps[0]==='ventureWork'){
+   const founded=p.ventures[k],w=v.service[founded.mode];
+   const earn={...reward(founded.name+'の世話役',w.earned,w.done),ventureWork:true};
+   const care={...reward(founded.name+'の世話役',w.aid,w.pledge,w.proof,-1),ventureWork:true};
+   return task(w.at,w.title,w.line,[
+    option('ventureTrade',w.choice,w.earned+'文',earn),
+    option('ventureAid',w.care,w.aid+'文・'+evidence[w.proof]+'・疑い−1',care)
+   ]);
+  }
+  if(run.steps.length===1)return task(v.partner,v.discuss,v.question,
+   Object.entries(v.modes).map(([mode,m])=>option(mode==='earn'?'ventureEarn':'ventureCare',m.choice,m.hint)));
+  const mode=run.steps[1]==='ventureEarn'?'earn':'care',m=v.modes[mode];
+  const earned={merchant:[10,5],dojo:[9,4],monk:[6,3]}[k][mode==='earn'?0:1];
+  const site={name:m.name,mode,host:v.host,partner:v.partner};
+  const end={...reward(m.name+'の世話役',earned,m.found,m.proof),venture:site};
+  return task(m.at,m.name+'の看板','「'+m.name+'」と名を掲げよう。札を掛ければ、この町に二人の仕事が残る。',[
+   option('ventureFound','看板を掛ける','＋'+earned+'文',end)]);
+ }
+ function offerStart(day,k,p){
+  const v=ventures[k];
+  if(!v||p.runs[k]||p.last[k]?.day===day)return null;
+  if(p.ventures[k])return {key:k,at:v.host,title:v.work,mode:'work',action:'ventureWork'};
+  if(unlocked(day,k,p))return {key:k,at:v.host,title:v.start,mode:'start',action:'ventureStart'};
+  return null;
+ }
+ function ventureOffer(s,k){
+  if(!Object.hasOwn(ventures,k))return null;
+  const p=current(s),run=p.runs[k],v=ventures[k];
+  if(!v||p.last[k]?.day===s.day)return null;
+  if(run&&ventureStarted(run)){
+   const stage=ventureStage(k,run,p);
+   return {key:k,at:stage.at,title:stage.title,mode:'continue',action:null};
+  }
+  return offerStart(s.day,k,p);
+ }
+ function ventureSites(s){
+  const p=current(s);
+  return Object.entries(p.ventures).map(([key,v])=>({...v,key,x:ventures[key].x,y:ventures[key].y}));
+ }
+ function ventureTalk(s,id){
+  const p=current(s);
+  for(const [k,v] of Object.entries(p.ventures)){
+   const line=ventures[k].talk[v.mode][id];
+   if(line)return line;
+  }
+  return '';
+ }
  function present(day,k,p){
   if(!keys.includes(k)||p.last[k]?.day===day)return null;
   if(k==='evil'&&(!p.ranks.clerk&&!p.ranks.hero||p.heat>=3))return null;
   if(k==='hero'&&p.proof.length<2)return null;
   const run={day,steps:[],rank:p.ranks[k],school:p.school,...p.runs[k]};
-  return ({courier,clerk,evil,hero})[k]?.(run,p)??mini.stage(k,run);
+  if(ventures[k]&&ventureStarted(run))return ventureStage(k,run,p);
+  const normal=({courier,clerk,evil,hero})[k]?.(run,p)??mini.stage(k,run);
+  const extra=offerStart(day,k,p);
+  if(extra){
+   const v=ventures[k];
+   normal.options.push(option(extra.action,extra.title,extra.mode==='start'?v.intro:p.ventures[k].name));
+  }
+  return normal;
  }
  const stage=(s,k)=>present(s.day,k,current(s));
  function apply(s,p,key,action,at,roll,market,jobs){
@@ -151,7 +279,11 @@ function createWays(people){
    rec.lot=roll;
    if(roll<opt.risk)end=opt.bust;
   }else if(roll!==undefined)return false;
-  if(end)Object.assign(rec,{role:end.role,earned:end.earned,proof:end.proof||'',heat:end.heat||0,school:end.school||''});
+  if(end){
+   Object.assign(rec,{role:end.role,earned:end.earned,proof:end.proof||'',heat:end.heat||0,school:end.school||''});
+   if(end.venture)rec.venture={...end.venture};
+   if(end.ventureWork)rec.ventureWork=true;
+  }
   s.ways.push(rec);add(p,rec);
   return rec;
  }
@@ -161,7 +293,7 @@ function createWays(people){
   const p=current(s),rec=apply(s,p,key,action,at,lot,s.market.length,s.history.length);
   if(!rec)return false;
   s.coin+=rec.earned;index(s.ways,p);
-  return {...rec};
+  return {...rec,...(rec.venture?{venture:{...rec.venture}}:{})};
  }
  // Only choices and their positions in the other logs are needed to replay rewards.
  function pack(rows){
@@ -209,6 +341,6 @@ function createWays(people){
   if(!busy&&id===last.at)return last.key==='evil'&&last.heat>0?'菓子折りの件は、くれぐれも内密に。':last.role+'のたろう、今度も頼りにしてるよ。';
   return '';
  }
- return {keys,names,evidence,schools:mini.schools,profile,stage,step,pack,replay,scandal,memory};
+ return {keys,names,evidence,schools:mini.schools,profile,stage,step,pack,replay,scandal,memory,ventureOffer,ventureSites,ventureTalk};
 }
 if(typeof module!=='undefined')module.exports=createWays;
