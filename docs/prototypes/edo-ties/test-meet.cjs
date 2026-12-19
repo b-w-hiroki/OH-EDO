@@ -123,6 +123,7 @@ function play(s,step){
   assert(!M.settle(again,to,how));assert(M.take(again,via[id]));assert.deepEqual(again,s);
  }
  assert(!/undefined/.test(M.speak(s,from).line));
+ assert(!M.speak(s,to).line.includes('これからも頼りにしていいかい'),id);
  assert.equal(M.speak(s,to).finish.id,id);assert(!M.settle(s,to,'other'));
  const earned=how==='pay'?job.reward:0;
  assert(job.reward>0);assert.deepEqual(M.settle(s,to,how),{id,how,earned,day});

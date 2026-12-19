@@ -7,7 +7,7 @@ const Meet=(()=>{
   osumi:person('お澄','煮売り屋',484,900,'茶屋','井戸の源太、まだかねえ。','あんたの分、味見に取っといたよ。'),
   kuma:person('熊さん','魚屋',912,621,'魚屋','へい、今朝の鯛だ。どこへ卸そうか。','手つきが板についてきたな！'),
   kinu:person('きぬ','縫い物の師匠',1142,279,'長屋','針に糸が通るうちは、何でも縫うよ。','また来たね。そこの座布団へお座り。'),
-  news:person('瓦版屋','町の聞き役',382,292,'神社前','おっと、風に一枚さらわれた！','あんたの話なら、裏を取ってから刷るよ。'),
+  news:person('瓦版屋','町の聞き役',348,292,'神社前','おっと、風に一枚さらわれた！','あんたの話なら、裏を取ってから刷るよ。'),
   otaki:person('お滝','荷主',1224,620,'市の店先','魚は熊さん、舟は船頭さんに聞きな。','あんたなら帳面の中まで見せられるね。'),
   shin:person('新六','飛脚',886,872,'大橋','危ねえ！　文を落とすところだった。','その足、隣町でも通じるぜ。'),
   sue:person('おかみさん','長屋の世話人',684,282,'表通り','この辺で三毛を見なかったかい？','たろう、今日はいい顔してるね。'),
@@ -43,7 +43,8 @@ const Meet=(()=>{
  job('loads','boat','sue','舟の荷を長屋へ回す','今度は大荷物だ。おかみさんに人足の手配を頼んでくれ。',11,'あんたの船荷なら、みんなで運ぶよ。','辰さんの舟と長屋で荷を回すよ。あんたが橋渡し役だ。',['judge','berth']);
  job('print','news','osumi','茶屋の評判を聞く','今度の一面は食べ歩きだ。お澄さんに売りを聞いてくれ。',6,'名物は井戸水で炊く朝粥だよ。','瓦版屋さんに献立を知らせるよ。これで客が増えるね。',['proof']);
  job('express','shin','otaki','隣町の注文を取る','隣町からの大口だ。お滝に納め日を聞いてきてくれ。',9,'隣町にまで名が通ったのかい。','新六の便を毎朝使うよ。あんたには次の市を任せたいね。',['letter']);
- const initial=()=>({day:1,coin:10,met:[],guest:null,active:null,history:[]});
+ const yatai=(typeof module==='undefined'?createYatai:require('./yatai.js'))(people,jobs);
+ const initial=()=>({day:1,coin:10,met:[],guest:null,active:null,history:[],market:[]});
  const evening=s=>s.history.at(-1)?.day===s.day;
  const known=(s,id)=>Object.hasOwn(people,id)&&(!['news','shin'].includes(id)||s.guest?.id===id||s.met.includes(id));
  // A pair that agreed yesterday meets at the customer's door today.
@@ -56,6 +57,7 @@ const Meet=(()=>{
   return h?jobs[h.id]:null;
  }
  function position(s,id){
+  if(id==='stall')return yatai.place;
   const pair=visit(s);
   if(pair&&id===pair.from){
    const [x,y]=visits[pair.to];
@@ -82,18 +84,28 @@ const Meet=(()=>{
   const record=s.history, ties=record.filter(h=>h.how==='tie').length;
   if(record.some(h=>h.id==='fair'))return '市の差配人';
   if(record.some(h=>h.id==='loads'))return '河岸の顔役';
+  if(yatai.level(s)>=3)return '団子の名人';
+  if(yatai.owned(s))return '団子屋の主';
   if(ties>=3)return '町の世話役';
   if(record.length>=3)return '御用聞き';
   return ties?'縁結び':record.length?'町の顔なじみ':'よそ者';
  }
  const remember=(s,id)=>{if(!s.met.includes(id))s.met.push(id)};
  // Walk into a crossing, once per morning. A passer-by waits for a conversation.
- function encounter(s,p,roll){
+ function encounter(s,p,roll,destination=''){
   if(s.guest||evening(s))return;
   const at=Object.keys(encounters).find(key=>Math.hypot(p.x-encounters[key].x,p.y-encounters[key].y)<88);
   if(!at)return;
   const ids=(at==='south'||at==='east'?['shin','news']:['news','shin']).filter(id=>!s.met.includes(id));
-  if(!ids.length)return;
+  if(!ids.length){
+   if((!s.history.length&&!s.market.length)||yatai.sale(s))return;
+   const busy=[destination,jobs[s.active?.id]?.from,visit(s)?.from];
+   const friends=['news','shin'].filter(id=>!busy.includes(id));
+   if(!friends.length)return;
+   const id=friends.length===1||roll<.5?friends[0]:friends[1];
+   s.guest={id,at,returning:true,heard:false};
+   return id;
+  }
   const id=ids.length>1&&roll>=.7?ids[1]:ids[0];
   s.guest={id,at};
   return id;
@@ -106,15 +118,34 @@ const Meet=(()=>{
   if(job&&locate(s)===id)return {line:people[job.from].name+'から？　'+({
    water:'ちょうど釜が空いたよ。明日からも頼めるかい？',fish:'こりゃ見事。毎朝こんな鯛が来るのかい？',
    soup:'そりゃいいねえ。毎朝、あらが要るよ。',bell:'おいらの鈴だ！　これからは誰に頼ろう？',
-   letter:'娘の字だねえ。返事も出したいんだよ。',proof:'その瓦版、一文と十文が逆じゃねえか。'
+   letter:'娘の字だねえ。返事も出したいんだよ。',proof:'その瓦版、一文と十文が逆じゃねえか。',
+   ice:'氷が来たか！　こいつで夕方まで鯛がもつぞ。',
+   porridge:'まあ、まだ湯気が立ってる。縫いかけの袖を置くとしようかね。',
+   banquet:'花見の膳かい。ひとつ、歯の弱い爺さまにも頼めるかね。',
+   judge:'鯛なら明け六つだ。いい目をしたやつをよけとくかい？',
+   berth:'舟を丸ごと市に？　面白え。両岸から客を呼べるぞ。',
+   sew:'あの子の袖丈かい。去年より指二本ぶん伸びてるよ。',
+   fair:'ちょうど角の一軒が空くよ。誰の暖簾を掛けようか？',
+   loads:'舟の荷なら、うちの若い衆に声をかけよう。何人いるかね。',
+   print:'名物？　そりゃあ井戸水で炊いた朝粥さ。ひと口どうだい。',
+   express:'隣町の分まで？　明日の一番舟なら間に合うよ。'
   }[job.id]||'助かったよ。これからも頼りにしていいかい？'),finish:job};
   if(job&&job.from===id)return {line:position(s,locate(s)).where+'の'+(people[locate(s)]||spots[locate(s)]).name+'を頼んだよ。'};
+  if(s.guest?.id===id&&s.guest.returning)s.guest.heard=true;
   const options=offers(s,id);
   if(options.length){
    let line=options.length===1?options[0].ask:id==='kuma'?p.first:'たろう、どっちの仕事を頼もうかね？';
    if(s.guest?.id===id&&first)line=p.first+'　'+line;
    if(h&&h.day<s.day&&options[0].requires.length===0)line=from.name+'の紹介だったね。'+line;
    return {line,options};
+  }
+  const today=s.history.at(-1);
+  if(evening(s)&&jobs[today.id].from===id){
+   const other=people[jobs[today.id].to];
+   return {line:today.how==='tie'?'明日は'+other.where+'で'+other.name+'と一緒だ。ありがとよ！':'届けてくれたんだね。おかげで助かったよ。'};
+  }
+  if(s.guest?.id===id&&s.guest.returning){
+   return {line:yatai.sale(s)?'次の一本も楽しみにしてるよ。':'表通りの団子が恋しくてね。一本作ってくれないかい？'};
   }
   if(s.guest?.id===id&&(job||evening(s))){
    const favor=id==='shin'?'文を一通、託したいんだ。':'瓦版を一枚、探してくれないか。';
@@ -182,12 +213,16 @@ const Meet=(()=>{
   }
   s.day=raw.day;
   if(raw.guest&&raw.guest.id!==visit(s)?.from&&['shin','news'].includes(raw.guest.id)&&Object.hasOwn(encounters,raw.guest.at))s.guest={id:raw.guest.id,at:raw.guest.at};
+  yatai.replay(s,raw.market);
+  if(s.guest&&raw.guest.returning===true&&s.met.includes(s.guest.id)){
+   s.guest.returning=true;s.guest.heard=raw.guest.heard===true;
+  }
   if(raw.active){
    if(!Object.hasOwn(jobs,raw.active.id)||!accept(s,raw.active.id))throw Error('先約の記録');
    if(raw.active.took===true)take(s,jobs[s.active.id].via);
   }
   return s;
  }
- return {people,spots,jobs,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,resume};
+ return {people,spots,jobs,yatai,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,resume};
 })();
 if(typeof module!=='undefined')module.exports=Meet;

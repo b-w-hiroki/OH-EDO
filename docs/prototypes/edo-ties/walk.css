@@ -20,8 +20,6 @@ h1,h2,p{margin:0}
 #town{position:absolute;inset:0;background:var(--street) center/cover}
 #shade,#petals{pointer-events:none}
 #shade{background:linear-gradient(#09182740,transparent 14%,transparent 84%,#15233255);box-shadow:inset 0 0 55px #0d213328}
-.dusk #shade{background:linear-gradient(#59294260,#ff891415 36%,#ad39272b 66%,#36172eaa)}
-.dusk #town{filter:saturate(1.16) sepia(.16) brightness(.91)}
 #petals i{position:absolute;top:-22px;width:6px;height:10px;background:#ffe0e5;border-radius:80% 2% 80% 24%;box-shadow:0 1px 3px #a629421c;opacity:.93;animation:fall 14s linear infinite}
 @keyframes fall{0%{transform:rotate(0)}35%{transform:translate(-72px,36vh) rotate(250deg)}70%{transform:translate(-20px,73vh) rotate(430deg)}100%{transform:translate(-130px,108vh) rotate(640deg)}}
 #hero,.resident{position:absolute;left:0;top:0;width:var(--size,92px);height:var(--size,92px);isolation:isolate;overflow:visible;transform:translate(-50%,-100%);cursor:pointer}
@@ -32,7 +30,7 @@ body:has(#box.speaking[open]) #hero b{visibility:hidden}
 #hero i{background:var(--player) 50% 0/300% 400% no-repeat}
 #hero:before,.resident:before{content:"";position:absolute;bottom:-5%;left:22%;width:56%;height:14%;background:#54361762;border-radius:50%;filter:blur(2px)}
 #hero:after{content:"";position:absolute;inset:auto 12% -8% 12%;height:18%;border:3px solid #fff9d9;box-shadow:0 0 0 2px #ce4723,0 1px 7px #8e4511aa;background:#ffc74a77;border-radius:50%;z-index:-1}
-#hero b{position:absolute;width:14px;height:14px;top:-17px;left:43%;background:#e74928;box-shadow:0 0 0 2px white,2px 2px 7px #21213a50;transform:rotate(45deg)}
+#hero b{position:absolute;width:12px;height:12px;top:-12px;left:43%;background:#e74928;box-shadow:0 0 0 2px white,2px 2px 7px #21213a50;transform:rotate(45deg)}
 .resident .call{
  position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:3px 11px;
  color:var(--night);font:800 17px/1.35 var(--serif);border:2px solid #533a22;border-radius:20px;
@@ -159,3 +157,77 @@ details[open] summary:before{content:"▾"}
 }
 @media(prefers-reduced-motion:reduce){#petals,#destination{animation:none}#petals{display:none}}
 
+/* Street life. The lanterns and the ripples are fixed to the map. */
+#world .light,#world .ripple{position:absolute;pointer-events:none;translate:-50% -50%}
+#town{transition:filter 1.25s ease}
+#world .light{width:128px;height:128px;mix-blend-mode:screen;opacity:0;transition:opacity 1.2s ease;background:radial-gradient(ellipse at center,#fff3ae 0,#ffbd5890 11%,#ff8a3144 34%,transparent 70%)}
+.dusk #world .light{opacity:1}
+.dusk #town{filter:saturate(1.19) sepia(.17) brightness(.75)}
+.dusk #shade{background:linear-gradient(#59294285,#ff89141a 32%,#b9472720 64%,#36172e99)}
+#world .ripple{width:65px;height:8px;border-bottom:2px solid #fff6c5ad;border-radius:60%;animation:glint 3.7s ease-in-out infinite}
+@keyframes glint{0%,100%{opacity:.09;transform:translateX(-8px) scale(.6)}50%{opacity:.85;transform:translateX(10px) scale(1)}}
+.resident .sprite{transform-origin:50% 99%;animation:breathe 3.3s var(--phase,0s) ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.009,.98)}}
+.resident .call.new,.resident .call.aim{animation:beckon 1.5s ease-in-out infinite}
+@keyframes beckon{0%,85%,100%{translate:0 0}45%{translate:0 -4px}}
+.resident .call.partner{border:2px solid #ffdfa0}
+#thread{position:absolute;pointer-events:none;border-bottom:3px solid #ffdf89;box-shadow:0 2px 0 #985420;border-radius:0 0 50% 50%;height:21px;z-index:1}
+#thread:after{content:"";position:absolute;width:9px;height:9px;bottom:-6px;left:calc(50% - 6px);background:#db412a;border:2px solid #ffedb5;border-radius:3px;transform:rotate(45deg)}
+#coins{display:inline-block}
+#hero:after{border-width:2px}
+.puff{position:absolute;pointer-events:none;width:18px;height:11px;translate:-50% -40%;border-radius:100%;background:#fff2c4a3;box-shadow:7px 1px 4px #fff8dc85;animation:drift .42s ease-out forwards}
+@keyframes drift{from{scale:.55;opacity:.85}to{scale:1.35;transform:translateY(-7px);opacity:0}}
+body:has(#box[open]) .resident .call.quiet{visibility:hidden}
+#body .townsfolk .wagon,#body .storeLink .wagon{width:42px}
+#body .storeLink{justify-content:flex-start}
+.wagon{display:block;width:100%;aspect-ratio:1;flex:none;background:url(art/yatai.webp) 0 0 /200% 200% no-repeat;filter:drop-shadow(0 2px 2px #4c311839);clip-path:inset(3% 1% 4% 1%)}
+.wagon1{background-position:100% 0}
+.wagon2{background-position:0 100%}
+.wagon3{background-position:100% 100%}
+.vendor:before{width:84%;left:8%;bottom:1%}
+.vendor .wagon{position:absolute;inset:5% 0 auto}
+.vendor .call.shopFlag{color:#fff9ed;background:#9f3022;border-color:#ffebae;bottom:96%;font-size:15px}
+#body .counter,#body .order{display:flex;align-items:center;gap:9px;justify-content:space-between}
+#body .counter .wagon{width:min(29%,116px)}
+#body .counter p{font:bold 17px/1.6 var(--serif)}
+#body .counter strong{display:block;margin-top:6px;line-height:1.45;font-size:16px;color:var(--red)}
+#body .counter .small{display:block;margin-top:4px}
+#body .order{justify-content:center;gap:5%;font-weight:700;line-height:1.4}
+#body .order .customer{display:block;width:19%;max-width:84px;aspect-ratio:1;overflow:hidden;flex:none}
+#body .customer .face{width:140%;height:140%;margin-left:-20%}
+#body .order .wagon{width:23%;max-width:100px}
+#body .order>div{font-size:15px;text-align:center;white-space:nowrap}
+.skewer{display:flex;gap:2px;isolation:isolate;align-items:center;justify-content:center;position:relative;height:42px;width:156px;margin:auto;padding-right:24px}
+.skewer:before{content:"";position:absolute;width:96%;height:6px;top:calc(50% - 3px);left:4%;background:linear-gradient(#b68349,#f7c77a 40%,#ac6837);box-shadow:0 1px 1px #572b17ab;border-radius:4px;z-index:-1}
+.dumpling{position:relative;display:grid;place-items:center;width:36px;height:34px;border-radius:48% 52% 51% 49% / 60% 56% 44% 40%;box-shadow:inset -2px -5px 4px #65250624,0 2px 3px #3c1c0f49,inset 1px 2px 2px #fff9e4ba;border:1.5px solid var(--edge);background:radial-gradient(ellipse at 24% 18%,var(--shine),var(--base) 65%);flex:none}
+.c0{--edge:#b95059;--base:#f598a0;--shine:#ffe1d8}
+.c1{--edge:#b48758;--base:#fff0d0;--shine:#fffef7}
+.c2{--edge:#59743d;--base:#9abd6c;--shine:#e7f8ae}
+.c3{box-shadow:none;border:2px dashed #fff3da80;background:#4d211066}
+.c0 b,.c1 b,.c2 b{width:14px;height:14px;background:var(--edge);opacity:.89;display:block}
+.c0 b{clip-path:polygon(50% 0,64% 30%,100% 26%,79% 58%,85% 96%,50% 76%,16% 96%,24% 58%,0 26%,36% 30%)}
+.c1 b{border-radius:50%;border:2px solid var(--edge);background:none;width:11px;height:11px}
+.c2 b{border-radius:90% 0 80% 10%;height:12px}
+.c2 b:after{content:"";display:block;width:11px;height:1px;background:#e1efad;transform:translate(1px,7px) rotate(-41deg)}
+#body .worktop{background:repeating-linear-gradient(1deg,#75412670,#9b573020 4px,transparent 8px),linear-gradient(110deg,#6c3520,#985a30,#6e3824);border:2px solid #622b16;box-shadow:inset 0 1px #f7c27f;border-radius:12px;text-align:center;color:var(--cream);padding:8px 0 5px}
+#guide{font-size:14px;line-height:1.55;font-weight:700;margin-top:3px}
+#body .flavors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#body .flavors button{background:#fffaf0;border:1px solid #bc9565;border-bottom:3px solid #ac7146;justify-content:center;gap:7px;font:bold 18px/1 var(--serif);padding:9px 4px}
+#body .flavors button:active{transform:translateY(2px)}
+#body .cost{text-align:center;font-size:13px}
+.fresh{animation:thread .28s ease-out}
+@keyframes thread{0%{translate:12px 19px;scale:.66}55%{translate:0 -4px;scale:1.06}100%{translate:0 0;scale:1}}
+@media(max-width:360px),(max-height:500px){
+ #body .order{gap:3%}
+ #body .order>div{font-size:13px}
+ #body .order .customer,#body .order .wagon{width:18%}
+ #body .flavors button{font-size:16px;gap:4px;padding:6px 2px}
+ #body .worktop{padding:2px 0 4px}
+ #body .counter p{font-size:15px}
+ #body .cost{font-size:12px}
+ #guide{margin-top:0;font-size:13px}
+ #body .townsfolk .wagon{width:34px}
+ .skewer{height:34px;width:136px}
+ .dumpling{width:30px;height:28px}
+}
+@media(prefers-reduced-motion:reduce){#world .ripple,.resident .sprite,.resident .call.new,.resident .call.aim,.fresh{animation:none}#world .light,#town{transition:none}}
