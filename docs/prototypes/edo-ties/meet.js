@@ -55,7 +55,7 @@ const Meet=(()=>{
  };
  function visit(s){
   const h=s.history.find(h=>h.day===s.day-1&&h.how==='tie');
-  return h?jobs[h.id]:null;
+  return h?jobs[h.id]:michi.assembly(s);
  }
  function position(s,id){
   if(id==='stall')return yatai.place;
@@ -166,6 +166,9 @@ const Meet=(()=>{
    return {line:favor+'明日は'+p.where+'で待ってるよ。'};
   }
   const pair=visit(s);
+  if(pair?.study&&[pair.from,pair.to].includes(id))return {line:pair.to==='osumi'?
+   (id==='child'?'おいらも芋粥を運ぶよ。一杯ずつ、こぼさずにね。':'今朝も源太と芋粥を配ったよ。あんたのおかげだね。'):
+   (id==='child'?'お澄さんと種芋の番だ。春が待ち遠しいなあ。':'ここに源太と種芋を取ってあるよ。次に植えるときの分さ。')};
   if(pair?.from===id)return {line:people[pair.to].name+'と一緒なら、もう大丈夫。お前さんのおかげだよ。'};
   const memory=michi.memory(s,id);
   if(memory)return {line:memory};

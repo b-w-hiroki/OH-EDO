@@ -289,3 +289,12 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
  #body .entry small{margin-top:1px}
  #body .survey-map{width:min(100%,37vh)}
 }
+.woodcut:is(.study,.harvest,.share,.store){background-image:url(art/imobatake.webp)}
+.woodcut.harvest{background-position:100% 0}
+.woodcut.share{background-position:0 100%}
+.woodcut.store{background-position:100% 100%}
+.potatoes{display:flex;align-items:center;justify-content:center;gap:4px;height:53px;margin:4px 0;border-radius:6px;background:#f2dfb9}
+.potatoes i{display:block;rotate:21deg;width:13%;max-width:22px;height:40px;border-radius:46% 66% 49% 45%;background:radial-gradient(ellipse at 35% 30%,#d75e63,#973449 60%,#66223c);box-shadow:1px 2px 1px #5e1b2155}
+.potatoes .tiny{height:24px;width:9%;max-width:13px}
+#body .prints.harvest button{padding-block:3px 7px}
+@media(max-height:450px){.potatoes{height:45px}.prints.harvest{gap:5px}}

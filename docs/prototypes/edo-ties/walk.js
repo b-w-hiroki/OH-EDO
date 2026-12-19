@@ -443,7 +443,9 @@
   }
   closeBox();draw();chime();
   if(j){
-   toast(speaker(j.to).where+'で'+pairNames(j)+'が一緒に働いている。',4300);
+   toast(j.study?(j.to==='osumi'?'茶屋で源太とお澄が芋粥を配っている。':'井戸端でお澄と源太が種芋を守っている。'):speaker(j.to).where+'で'+pairNames(j)+'が一緒に働いている。',4300);
+  }else if(D.log(game,'study').length===3&&D.harvest(game)){
+   toast('芋が掘れた。お澄と二つの畑を比べよう。',4000);
   }else if(last?.day===game.day-1){
    const to=jobs[last.id].to;
    toast(Meet.offers(game,to).length?label(to)+'が、またあんたに頼みたいって。':'新しい朝。今日は誰に会おう？',3200);

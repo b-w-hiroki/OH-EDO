@@ -5,6 +5,7 @@ function createMichi(){
   cloth:{name:'切り売りの工夫',role:'切り売りの店主',host:'otaki',size:3},
   press:{name:'町の絵師',role:'地本の版元',host:'news',size:3},
   survey:{name:'二つの道標',role:'町の測り手',host:'boat',size:4},
+  study:{name:'二つの試し畑',role:'町の備え役',host:'osumi',size:5},
   guide:{name:'江戸道中図',role:'絵図の版元',host:'news',size:1}
  };
  const bolts={
@@ -24,14 +25,38 @@ function createMichi(){
  const work=(s,id)=>s.history.find(h=>h.id===id&&h.day<=s.day);
  function unlocked(s,key){
   if(key==='cloth')return !!work(s,'fish');
+  if(key==='study')return !!(work(s,'water')||work(s,'soup'));
   if(key==='press')return !!work(s,'proof');
   if(key==='survey')return !!(work(s,'ice')||work(s,'letter'))||
     s.market.filter(r=>r.kind==='sale'&&r.day<=s.day&&r.earned>2).length>=4;
   return key==='guide'&&done(s,'press')&&done(s,'survey');
  }
+ // Synthetic harvests. The observation stays fixed even if the player reads it much later.
+ const trials=s=>(s.michi||[]).filter(r=>r.key==='study');
+ function harvest(s){
+  const farms=trials(s);
+  if(farms.length<3||farms[2].day>=s.day)return null;
+  return farms[2].day%2?{child:[1,4],sue:[3,1]}:{child:[2,3],sue:[1,4]};
+ }
+ function winner(s){
+  const h=harvest(s);
+  const meals=([large,small])=>2*large+small;
+  return h&&(meals(h.child)>meals(h.sue)?'well':'row');
+ }
+ function assembly(s){
+  const last=trials(s)[4];
+  if(!last||last.day>=s.day)return null;
+  return last.action==='share'?{from:'child',to:'osumi',study:true}:{from:'osumi',to:'child',study:true};
+ }
  function choices(s,key){
   if(!unlocked(s,key)||done(s,key))return [];
   const a=log(s,key),n=a.length;
+  if(key==='study'){
+   if(n===0)return ['record'];
+   if(n<3)return ['child','sue'].filter(id=>!a.includes(id));
+   if(n===3)return harvest(s)?[winner(s)]:[];
+   return ['share','store'];
+  }
   if(key==='cloth'){
    if(!n)return work(s,'fish').how==='tie'?['short','half','wide']:['short','half'];
    return [bolts[a[0]].buyers[n-1]];
@@ -45,6 +70,7 @@ function createMichi(){
   if(!options.length)return [];
   const a=log(s,key);
   if(!a.length)return [routes[key].host];
+  if(key==='study'&&a.length>=3)return ['osumi'];
   if(key==='press'&&a.length===1)return [a[0]];
   if(key==='survey'&&a.length<3)return ['pin'];
   return options;
@@ -73,6 +99,7 @@ function createMichi(){
  }
  // Let the people involved remember the specific picture, customer or street.
  function memory(s,id){
+  if(id==='sue'&&done(s,'study'))return log(s,'study')[4]==='share'?'源太が朝の膳を運んでくれる。お澄さんも助かってるよ。':'井戸端に種芋を残せたよ。来年は隣の組にも分けようね。';
   if(done(s,'press')){
    const [artist,,outlet]=log(s,'press');
    if(id===artist){
@@ -90,6 +117,6 @@ function createMichi(){
  }
  const potential=(s,id)=>keys.filter(k=>targets(s,k).includes(id));
  const role=s=>routes[s.michi?.findLast(r=>done(s,r.key))?.key]?.role;
- return {routes,bolts,prints,pins,keys,log,done,unlocked,choices,targets,pin,step,replay,potential,role,memory};
+ return {routes,bolts,prints,pins,keys,log,done,unlocked,choices,targets,pin,step,replay,potential,role,memory,harvest,assembly,winner};
 }
 if(typeof module!=='undefined')module.exports=createMichi;
