@@ -1,7 +1,6 @@
 /* 町を歩けば */
 :root{
  --night:#132e41;--red:#ad3726;--ink:#182e3c;--cream:#fff9e9;--gold:#ffd890;
- --street:url(art/lanes.webp);--faces:url(art/neighbors.webp);--player:url(art/runner.webp);--cat:url(art/mike.webp);
  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
  --t:max(12px,env(safe-area-inset-top));--b:max(18px,env(safe-area-inset-bottom));
  --l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));
@@ -17,7 +16,8 @@ h1,h2,p{margin:0}
 #field{isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none;height:100%;height:100dvh}
 #stage{outline:none;cursor:crosshair}
 #world{position:absolute;top:0;left:0;width:1536px;height:1024px;transform-origin:0 0;will-change:transform}
-#town{position:absolute;inset:0;background:var(--street) center/cover}
+#town,#chart,.survey-map{background-image:url(art/lanes.webp)}
+#town{position:absolute;inset:0;background-position:center;background-size:cover}
 #shade,#petals{pointer-events:none}
 #shade{background:linear-gradient(#09182740,transparent 14%,transparent 84%,#15233255);box-shadow:inset 0 0 55px #0d213328}
 #petals i{position:absolute;top:-22px;width:6px;height:10px;background:#ffe0e5;border-radius:80% 2% 80% 24%;box-shadow:0 1px 3px #a629421c;opacity:.93;animation:fall 14s linear infinite}
@@ -25,9 +25,9 @@ h1,h2,p{margin:0}
 #hero,.resident{position:absolute;left:0;top:0;width:var(--size,92px);height:var(--size,92px);isolation:isolate;overflow:visible;transform:translate(-50%,-100%);cursor:pointer}
 #hero{--size:99px;pointer-events:none}
 body:has(#box.speaking[open]) #hero b{visibility:hidden}
-#hero i,.resident .sprite,.face{display:block;background:var(--faces) var(--col) var(--row)/300% 300% no-repeat;width:100%;height:100%}
+#hero i,.resident .sprite,.face{display:block;background:url(art/neighbors.webp) 0 0/300% 300% no-repeat;background-position:var(--col,0%) var(--row,0%);width:100%;height:100%}
 .resident .sprite,#hero i{position:relative;filter:drop-shadow(0 2px 1px #3118054d)}
-#hero i{background:var(--player) 50% 0/300% 400% no-repeat}
+#hero i{background:url(art/runner.webp) 50% 0/300% 400% no-repeat}
 #hero:before,.resident:before{content:"";position:absolute;bottom:-5%;left:22%;width:56%;height:14%;background:#54361762;border-radius:50%;filter:blur(2px)}
 #hero:after{content:"";position:absolute;inset:auto 12% -8% 12%;height:18%;border:3px solid #fff9d9;box-shadow:0 0 0 2px #ce4723,0 1px 7px #8e4511aa;background:#ffc74a77;border-radius:50%;z-index:-1}
 #hero b{position:absolute;width:12px;height:12px;top:-12px;left:43%;background:#e74928;box-shadow:0 0 0 2px white,2px 2px 7px #21213a50;transform:rotate(45deg)}
@@ -41,7 +41,7 @@ body:has(#box.speaking[open]) #hero b{visibility:hidden}
 .resident .call.aim{background:#a62e1f;color:white;border-color:#fff0bf}
 .resident .call.partner{background:#18695e;color:white;border-color:#fff0bf}
 .resident .call.quiet{font:bold 19px/1 system-ui;padding:1px 9px 6px}
-.resident[data-id="cat"] .sprite{background:var(--cat) 0 0/300% 100% no-repeat}
+.resident[data-id="cat"] .sprite{background:none 0 0/300% 100% no-repeat}
 .resident .parcel{position:absolute;bottom:5%;left:20%;width:60%;height:84%;background:#fff6dc;border:3px solid #693d28;box-shadow:2px 2px 3px #53260c44;transform:rotate(14deg);display:grid;place-items:center;font:900 20px/1 var(--serif);writing-mode:vertical-rl;letter-spacing:.05em}
 .resident[data-id="silk"] .parcel{background:repeating-linear-gradient(135deg,#f9d1cd 0 7px,#fedc95 7px 13px);border-radius:10px}
 #destination{position:absolute;width:33px;height:15px;border:3px solid #fff6d7;background:#cf491f88;box-shadow:0 0 0 2px #a63e14cc;border-radius:50%;transform:translate(-50%,-50%);animation:pulse .7s ease-in-out infinite alternate}
@@ -109,7 +109,7 @@ h2{font:700 17px/1.5 var(--serif)}
 summary{display:flex;align-items:center;color:#13615a;min-height:44px;cursor:pointer;font-weight:700}
 summary:before{content:"▸";margin-right:6px}
 details[open] summary:before{content:"▾"}
-#chart{position:relative;aspect-ratio:3/2;background:var(--street) center/cover;border-radius:9px;overflow:hidden;border:1px solid #a78954}
+#chart{position:relative;aspect-ratio:3/2;background-position:center;background-size:cover;border-radius:9px;overflow:hidden;border:1px solid #a78954}
 #chart i{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border:2px solid #fffbdf;border-radius:50%;background:#104b50;box-shadow:0 1px 4px #140b00}
 #chart .here{background:#cb321b;width:18px;height:18px}
 #chart .mark{background:#ffbd1e;width:17px;height:17px;border-color:#633e0d}
@@ -233,7 +233,7 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#world .ripple,.resident .sprite,.resident .call.new,.resident .call.aim,.fresh{animation:none}#world .light,#town{transition:none}}
 
 /* The prints, a bolt of cloth and the actual street plan all come back as keepsakes. */
-.woodcut{display:block;flex:none;width:100%;aspect-ratio:3/2;border-radius:5px;background:url(art/michi.webp) 0 0/200% 200% no-repeat}
+.woodcut{display:block;flex:none;width:100%;aspect-ratio:3/2;border-radius:5px;background:0 0/200% 200% no-repeat}
 .woodcut.child{background-position:100% 0}
 .woodcut.survey{background-position:0 100%}
 .woodcut.kinu{background-position:100% 100%}
@@ -261,7 +261,7 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
 #body .prints button small{font-size:14px}
 .directions{grid-template-columns:repeat(4,1fr)}
 #body .directions button{justify-content:center;background-color:#19615e;color:white}
-.survey-map{position:relative;aspect-ratio:3/2;background:var(--street) center/cover;border-radius:6px;overflow:hidden;width:min(100%,50vh);margin:auto;box-shadow:0 2px 3px #33150840}
+.survey-map{position:relative;aspect-ratio:3/2;background-position:center;background-size:cover;border-radius:6px;overflow:hidden;width:min(100%,50vh);margin:auto;box-shadow:0 2px 3px #33150840}
 .trace{position:absolute;width:100%;height:100%;left:0;top:0;pointer-events:none}
 .survey-map .inset{position:absolute;top:5%;right:4%;width:33%;rotate:5deg;outline:3px solid var(--cream);box-shadow:0 2px 6px #150800}
 .shop-print{position:absolute;width:70px;pointer-events:none;transform:translate(-50%,-55%);border:3px solid #fff4d2;box-shadow:0 0 0 4px #62351a,0 4px 6px #250d02}
@@ -289,7 +289,6 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
  #body .entry small{margin-top:1px}
  #body .survey-map{width:min(100%,37vh)}
 }
-.woodcut:is(.study,.harvest,.share,.store){background-image:url(art/imobatake.webp)}
 .woodcut.harvest{background-position:100% 0}
 .woodcut.share{background-position:0 100%}
 .woodcut.store{background-position:100% 100%}
@@ -300,8 +299,7 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
 @media(max-height:450px){.potatoes{height:45px}.prints.harvest{gap:5px}}
 
 /* 人生絵巻　四季の絵と町に残った四場面 */
-.scroll-art{position:relative;aspect-ratio:3/2;background:url(art/emaki.webp) var(--x,0%) var(--y,0%)/200% 200% no-repeat;overflow:hidden}
-.scroll-art.inheritance{background-image:url(art/nokoru.webp)}
+.scroll-art{position:relative;aspect-ratio:3/2;background:var(--x,0%) var(--y,0%)/200% 200% no-repeat;overflow:hidden}
 .quadrant1,.quadrant3{--x:100%}
 .quadrant2,.quadrant3{--y:100%}
 #body .scroll-link{padding:5px 12px 5px 5px;justify-content:flex-start;gap:12px;font:800 17px/1.35 var(--serif);border-color:#c0924a;background:#fff4d9}
@@ -350,8 +348,7 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.scroll-art i{display:none;animation:none}}
 
 /* Eight careers. Both illustrations are divided into four 3:2 scenes. */
-.role-art{display:block;aspect-ratio:3/2;background:url(art/nariwai.webp) var(--rx,0%) var(--ry,0%)/200% 200% no-repeat;flex:none}
-.role-art:is(.rpic4,.rpic5,.rpic6,.rpic7){background-image:url(art/sabaki.webp)}
+.role-art{display:block;aspect-ratio:3/2;background:var(--rx,0%) var(--ry,0%)/200% 200% no-repeat;flex:none}
 .role-art:is(.rpic1,.rpic3,.rpic5,.rpic7){--rx:100%}
 .role-art:is(.rpic2,.rpic3,.rpic6,.rpic7){--ry:100%}
 #box[data-view=ways]{width:min(94vw,580px)}
@@ -419,3 +416,12 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
  #body .role-tile strong{font-size:16px;line-height:1.05}
  #body .role-tile strong small{font-size:12px}
 }
+
+/* Optional artwork */
+.resident[data-id="cat"] .sprite{background-image:url(art/mike.webp)}
+.woodcut{background-image:url(art/michi.webp)}
+.scroll-art{background-image:url(art/emaki.webp)}
+.role-art{background-image:url(art/nariwai.webp)}
+.woodcut:is(.study,.harvest,.share,.store){background-image:url(art/imobatake.webp)}
+.scroll-art.inheritance{background-image:url(art/nokoru.webp)}
+.role-art:is(.rpic4,.rpic5,.rpic6,.rpic7){background-image:url(art/sabaki.webp)}

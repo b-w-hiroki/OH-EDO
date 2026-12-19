@@ -222,6 +222,7 @@ const Meet=(()=>{
   if(s.active)return false;
   s.day++;s.guest=null;return true;
  }
+ const pack=s=>({...s,ways:ways.pack(s.ways||[])});
  // Only replay valid decisions from local storage. Never use saved labels or balances.
  function resume(raw){
   if(!raw||!Number.isSafeInteger(raw.day)||raw.day<1||raw.day>100000||!Array.isArray(raw.met)||!Array.isArray(raw.history))throw Error('歩みが読めません');
@@ -251,6 +252,6 @@ const Meet=(()=>{
   }
   return s;
  }
- return {people,spots,jobs,yatai,michi,emaki,ways,invite,canInvite,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,resume};
+ return {people,spots,jobs,yatai,michi,emaki,ways,invite,canInvite,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,pack,resume};
 })();
 if(typeof module!=='undefined')module.exports=Meet;

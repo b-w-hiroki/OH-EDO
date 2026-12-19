@@ -20,10 +20,27 @@ function createWays(people){
   p.heat=Math.min(3,Math.max(0,p.heat+r.heat));
   if(k==='hero'){p.proof=[];p.heat=r.action==='deal'?3:0;p.judgment=r.action}
  }
- function profile(s){
+ // Live logs only grow via step or get replaced by replay. Never trust a saved profile.
+ const profiles=new WeakMap();
+ function index(rows,p){
+  profiles.set(rows,{length:rows.length,tail:rows.at(-1),p});
+ }
+ function current(s){
+  const saved=profiles.get(s.ways);
+  if(saved&&saved.length===s.ways.length&&saved.tail===s.ways.at(-1))return saved.p;
   const p=fresh();
   for(const r of s.ways||[])add(p,r);
   return p;
+ }
+ // Callers may keep a snapshot while another job is started or completed.
+ function profile(s){
+  const p=current(s),runs={},last={};
+  for(const key of Object.keys(p.runs)){
+   const r=p.runs[key];
+   runs[key]={day:r.day,steps:r.steps.slice()};
+  }
+  for(const key of Object.keys(p.last))last[key]={...p.last[key]};
+  return {...p,runs,last,proof:p.proof.slice(),ranks:{...p.ranks}};
  }
  const task=(at,title,text,options,html='')=>({at,title,text,options,html});
  const option=(id,label,hint='',end)=>({id,label,hint,end});
@@ -121,7 +138,7 @@ function createWays(people){
   const run={day,steps:[],rank:p.ranks[k],school:p.school,...p.runs[k]};
   return ({courier,clerk,evil,hero})[k]?.(run,p)??mini.stage(k,run);
  }
- const stage=(s,k)=>present(s.day,k,profile(s));
+ const stage=(s,k)=>present(s.day,k,current(s));
  function apply(s,p,key,action,at,roll,market,jobs){
   const ui=present(s.day,key,p);
   if(!ui||ui.at!==at||!s.met.includes(at))return false;
@@ -141,15 +158,33 @@ function createWays(people){
  function step(s,key,action,at,roll=Math.random()){
   if(!Number.isFinite(roll)||roll<0||roll>=1)return false;
   const lot=key==='evil'&&action==='double'?Math.floor(roll*3):undefined;
-  const rec=apply(s,profile(s),key,action,at,lot,s.market.length,s.history.length);
-  if(rec)s.coin+=rec.earned;
-  return rec;
+  const p=current(s),rec=apply(s,p,key,action,at,lot,s.market.length,s.history.length);
+  if(!rec)return false;
+  s.coin+=rec.earned;index(s.ways,p);
+  return {...rec};
+ }
+ // Only choices and their positions in the other logs are needed to replay rewards.
+ function pack(rows){
+  return rows.map(r=>{
+   const row=[r.day,r.key,r.action,r.at,r.jobs,r.market];
+   if(r.lot!==undefined)row.push(r.lot);
+   return row;
+  });
+ }
+ function unpack(row){
+  const [day,key,action,at,jobs,market,lot]=row;
+  const draw=key==='evil'&&action==='double';
+  if(row.length!==(draw?7:6))throw Error('生き方の記録の長さ');
+  return {day,key,action,at,jobs,market,lot};
  }
  function replay(s,rows=[],market=[]){
   if(!Array.isArray(rows)||!Array.isArray(market)||rows.length>s.day*keys.length*6)throw Error('生き方の記録');
   const p=fresh(),at={ways:[],day:1,met:s.met};
   let jobs=0,sales=0;
-  for(const r of rows){
+  const compact=Array.isArray(rows[0]);
+  for(const row of rows){
+   if(Array.isArray(row)!==compact)throw Error('生き方の記録の形式');
+   const r=compact?unpack(row):row;
    if(!r||!Number.isInteger(r.day)||r.day<at.day||r.day>s.day||
     !Number.isInteger(r.jobs)||r.jobs<jobs||r.jobs>s.history.length||
     !Number.isInteger(r.market)||r.market<sales||r.market>market.length||
@@ -159,10 +194,10 @@ function createWays(people){
    at.day=r.day;jobs=r.jobs;sales=r.market;
    if(!apply(at,p,r.key,r.action,r.at,r.lot,sales,jobs))throw Error('生き方の順序');
   }
-  s.ways=at.ways;
+  s.ways=at.ways;index(s.ways,p);
  }
  function memory(s,id,busy=false){
-  const p=profile(s),last=s.ways?.findLast(r=>r.role);
+  const p=current(s),last=s.ways?.findLast(r=>r.role);
   if(!last)return '';
   if(p.heat&&id==='osumi'){
    const wrong=s.ways.findLast(r=>r.heat>0);
@@ -174,6 +209,6 @@ function createWays(people){
   if(!busy&&id===last.at)return last.key==='evil'&&last.heat>0?'菓子折りの件は、くれぐれも内密に。':last.role+'のたろう、今度も頼りにしてるよ。';
   return '';
  }
- return {keys,names,evidence,schools:mini.schools,profile,stage,step,replay,scandal,memory};
+ return {keys,names,evidence,schools:mini.schools,profile,stage,step,pack,replay,scandal,memory};
 }
 if(typeof module!=='undefined')module.exports=createWays;

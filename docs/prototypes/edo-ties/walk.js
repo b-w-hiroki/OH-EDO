@@ -15,10 +15,11 @@
  let pointer=null,axis={x:0,y:0},path=[],target='',near='',facing=0,walked=0,prev=0;
  let visitPath='',customer='';
  let lastTransform='',camX=0,camY=0,width=0,height=0,scale=1,shown='',noticeTimer,dirty=false;
- const storage='oh-edo-walk-1';
+ // Import once. The previous game must never overwrite or reinterpret this version's log.
+ const storage='oh-edo-walk-2',legacy='oh-edo-walk-1';
  try{
   baseline=localStorage.getItem(storage);
-  const saved=JSON.parse(baseline);
+  const saved=JSON.parse(baseline??localStorage.getItem(legacy));
   if(saved){
    game=Meet.resume(saved.state);
    if(saved.pos&&Number.isFinite(saved.pos.x)&&Number.isFinite(saved.pos.y)&&Roads.inside(saved.pos))player={x:saved.pos.x,y:saved.pos.y};
@@ -37,7 +38,7 @@
   dirty=false;
   if(!storeOK)return;
   try{
-   const raw=JSON.stringify({state:game,pos:player,sound});
+   const raw=JSON.stringify({state:Meet.pack(game),pos:player,sound});
    if(raw===baseline)return;
    if(localStorage.getItem(storage)!==baseline){
     memoryOnly('別の画面に新しい記録があります。ここでの変更は保存されません。再読み込みで最新の記録に戻れます。');
@@ -225,14 +226,28 @@
   if(Math.abs(dx)>Math.abs(dy))return dx>0?1:3;
   return dy>0?0:2;
  }
+ let poseFrame='',depth=-1;
  function paintPlayer(moving){
-  xy(hero,player);hero.style.zIndex=Math.round(player.y)+1;
+  hero.style.translate=player.x+'px '+player.y+'px';
+  const z=Math.round(player.y)+1;
+  if(z!==depth){depth=z;hero.style.zIndex=z}
   const frame=moving?[0,1,2,1][Math.floor(walked/15)%4]:1;
-  avatar.style.backgroundPosition=(frame*50)+'% '+(facing*100/3)+'%';
+  const pos=(frame*50)+'% '+(facing*100/3)+'%';
+  if(poseFrame!==pos){poseFrame=pos;avatar.style.backgroundPosition=pos}
+ }
+ // No permanent JS loop. A sleeping clock must not turn idle time into movement.
+ let frameId=null,walking=false;
+ function requestStep(){
+  if(frameId!==null||box.open||document.hidden)return;
+  if(!prev)prev=performance.now();
+  frameId=requestAnimationFrame(tick);
  }
  function stop(){
+  if(frameId!==null)cancelAnimationFrame(frameId);
+  frameId=null;prev=0;walking=false;
   path=[];target='';visitPath='';destination.hidden=true;
   keys.clear();releasePad();paintPlayer(false);
+  if(dirty)save();
  }
  function moveTo(point,id=''){
   if(box.open)return;
@@ -241,6 +256,7 @@
   if(!path.length)return;
   target=id;destination.hidden=!!id;
   xy(destination,path.at(-1));
+  requestStep();
  }
  function seek(id,route=''){
   const p=anchors.get(id);if(!p)return;
@@ -255,11 +271,12 @@
   const d=Math.hypot(dx,dy),value=d<6?0:Math.min(1,d/31);
   axis={x:dx/(d||1)*value,y:dy/(d||1)*value};
   stick.style.transform='translate('+axis.x*25+'px,'+axis.y*25+'px)';
+  if(value)requestStep();
  }
  function press(e){
   if(pointer||box.open||!e.isPrimary||e.button!==0)return;
   stop();toast('');
-  const isPad=e.currentTarget===pad,rect=pad.getBoundingClientRect();
+  const isPad=e.currentTarget===pad,rect=isPad&&pad.getBoundingClientRect();
   pointer={id:e.pointerId,x:isPad?rect.left+rect.width/2:e.clientX,y:isPad?rect.top+rect.height/2:e.clientY,
    idAtTap:e.target.closest('.resident')?.dataset.id,drag:isPad};
   e.currentTarget.setPointerCapture(e.pointerId);
@@ -294,7 +311,7 @@
   if(direction){
    e.preventDefault();
    if(!keys.size){stop();toast('');stage.focus({preventScroll:true})}
-   keys.add(direction);
+   keys.add(direction);requestStep();
   }else if(!e.repeat){
    if(key==='escape'){stop();panel('menu')}
    if(key==='m')panel('map');
@@ -305,9 +322,9 @@
   }
  });
  window.addEventListener('keyup',e=>keys.delete(directions[e.key.toLowerCase()]));
- window.addEventListener('blur',()=>{stop();save()});
- document.addEventListener('visibilitychange',()=>{prev=0;if(document.hidden){stop();save()}});
- window.addEventListener('pagehide',save);
+ window.addEventListener('blur',stop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('pagehide',stop);
  function follow(step){
   let reached='';
   while(path.length&&step>0){
@@ -327,13 +344,15 @@
   }
   return reached;
  }
- let walking=false;
  function tick(time){
+  frameId=null;
+  if(box.open||document.hidden){stop();return}
   // Handle slow frames in short steps so the player can't skip an encounter.
-  let elapsed=prev?Math.min(path.length ? .8 : .14,(time-prev)/1000):0;prev=time;
-  while(elapsed>0&&!box.open&&!document.hidden){
+  let elapsed=clamp((time-prev)/1000,0,path.length ? .8 : .14);prev=time;
+  const duration=elapsed;
+  let moved=false,reached='';
+  while(elapsed>0&&!reached&&(keys.size||axis.x||axis.y||path.length)){
    const delta=Math.min(.05,elapsed);elapsed-=delta;
-   let reached='';
    const old=player;
    if(keys.size||axis.x||axis.y){
     const dx=keys.size?Number(keys.has('r'))-Number(keys.has('l')):axis.x;
@@ -352,7 +371,7 @@
       puff.addEventListener('animationend',()=>puff.remove(),{once:true});
      }
     }
-    walked+=d;dirty=true;
+    walked+=d;dirty=true;moved=true;
     if(!game.guest&&!Meet.evening(game)){
      const id=Meet.encounter(game,player,Math.random(),target);
      if(id){
@@ -363,14 +382,20 @@
       }
      }
     }
-    updateNear();
-   }else if(dirty)save();
-   if(d||walking||reached)paintPlayer(d>.001);
-   if(d||walking||reached)camera(reduced||!d||reached?1:1-Math.exp(-delta*14));
-   walking=d>.001;
-   if(reached)converse(reached);
+   }
   }
-  requestAnimationFrame(tick);
+  // Only the final position of a long frame needs to reach the DOM.
+  const active=keys.size||axis.x||axis.y||path.length;
+  if(moved)updateNear();
+  if(moved||walking||reached){
+   walking=!!active&&moved;
+   paintPlayer(walking);
+   camera(reduced||!walking?1:1-Math.exp(-duration*14));
+  }
+  if(!active||reached)prev=0;
+  if(dirty&&(!active||!moved))save();
+  if(reached)converse(reached);
+  else if(active)requestStep();
  }
 
  const btn=(what,text,hint='',cls='')=>'<button class="'+cls+'" data-op="'+what+'">'+text+(hint?'<span>'+hint+'</span>':'')+'</button>';
@@ -671,7 +696,7 @@
  });
  box.addEventListener('cancel',e=>{e.preventDefault();closeBox()});
  window.addEventListener('resize',resize);
- for(let i=0;i<16;i++){
+ if(!reduced)for(let i=0;i<16;i++){
   const leaf=document.createElement('i');
   leaf.style.cssText='left:'+((i*41)%115)+'%;animation-duration:'+(10+i%7)+'s;animation-delay:-'+(i*1.73)+'s';
   $('petals').append(leaf);
@@ -688,5 +713,4 @@
  resize();draw();paintPlayer(false);
  if(!storeOK)toast(saveError,4200);
  else if(!game.met.length)toast('道を押して歩く　人を押して話す',5200);
- requestAnimationFrame(tick);
 })();
