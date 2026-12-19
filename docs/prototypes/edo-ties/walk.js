@@ -16,10 +16,10 @@
  let visitPath='',customer='';
  let lastTransform='',camX=0,camY=0,width=0,height=0,scale=1,shown='',noticeTimer,dirty=false;
  // Import once. The previous game must never overwrite or reinterpret this version's log.
- const storage='oh-edo-walk-3',legacy=['oh-edo-walk-2','oh-edo-walk-1'];
+ const storage='oh-edo-walk-4',legacy=['oh-edo-walk-3','oh-edo-walk-2','oh-edo-walk-1'];
  try{
   baseline=localStorage.getItem(storage);
-  const saved=JSON.parse(baseline??localStorage.getItem(legacy[0])??localStorage.getItem(legacy[1]));
+  const saved=JSON.parse(baseline??localStorage.getItem(legacy[0])??localStorage.getItem(legacy[1])??localStorage.getItem(legacy[2]));
   if(saved){
    game=Meet.resume(saved.state);
    if(saved.pos&&Number.isFinite(saved.pos.x)&&Number.isFinite(saved.pos.y)&&Roads.inside(saved.pos))player={x:saved.pos.x,y:saved.pos.y};
@@ -86,7 +86,7 @@
   world.querySelectorAll('.venture-sign').forEach(el=>el.remove());
   for(const v of Meet.ways.ventureSites(game)){
    const el=document.createElement('i'),name=document.createElement('b');
-   el.className='venture-sign v-'+v.key;
+   el.className='venture-sign v-'+v.key+(v.legacy?' seal-'+v.legacy:'');
    el.setAttribute('aria-hidden','true');name.textContent=v.name;
    el.append(name,document.createElement('i'));
    xy(el,v);world.append(el);
@@ -410,7 +410,7 @@
  const nearby=id=>anchors.has(id)&&distance(player,anchors.get(id))<=92;
  const life=createMichiUI({state:()=>game,display,btn,face,go:seek,draw,sound:chime,label,nearby,place:speaker});
  const book=createEmakiUI({state:()=>game,display,btn,face,go:seek,draw,sound:chime,label,nearby,place:speaker});
- const ways=createWaysUI({state:()=>game,display,btn,go:seek,draw,label,nearby,place:speaker,prompt:book.prompt,sound:name=>Oto.play(name)});
+ const ways=createWaysUI({state:()=>game,display,btn,face,go:seek,draw,label,nearby,place:speaker,prompt:book.prompt,sound:name=>Oto.play(name)});
  function display(id,title,body,speaking=false,back=false){
   box.dataset.view=id;
   box.classList.toggle('scroll',id==='scroll');
@@ -445,6 +445,7 @@
   const first=!game.met.includes(id);
   const r=Meet.speak(game,id);
   if(!r)return;
+  if(route.startsWith('ref-')){ways.referral(route.slice(4));return}
   if(route.startsWith('way-')){draw();ways.show(route.slice(4),id);return}
   if(route==='emaki'&&book.target()===id){draw();book.arrive(id);return}
   if(route&&life.at(id).includes(route)){draw();life.work(route,id);return}
@@ -488,7 +489,8 @@
   const summary=gift?pairNames(j)+'に縁ができた':'手間賃　＋'+h.earned+'文';
   const canOpen=!Y.owned(game)&&Y.cost(game)<=game.coin;
   const invite=Y.sale(game)&&!canOpen?'':btn('go:stall','夕暮れの団子屋へ',canOpen?'開店できる':Y.owned(game)?'商い':'手伝い');
-  say(id,Meet.reply(game,h),book.prompt()+life.newWork(h.id)+btn('morning','翌朝へ','›','main')+invite+btn('close','夕暮れの町を歩く'),summary);
+  const tip=Meet.ways.tomorrow(game,h);
+  say(id,Meet.reply(game,h),(tip?'<div class="venture-note">'+tip+'</div>':'')+book.prompt()+life.newWork(h.id)+btn('morning','翌朝へ','›','main')+invite+btn('close','夕暮れの町を歩く'),summary);
  }
  function morning(){
   if(!Meet.next(game))return;
@@ -500,7 +502,10 @@
    paintPlayer(false);
   }
   closeBox();draw();chime();
-  if(j){
+  const returning=ways.ventures().find(v=>v.mode==='return');
+  if(returning){
+   toast(label(returning.at)+'「'+returning.title+'の件で、ちょいといいかい？」',4200);
+  }else if(j){
    toast(j.study?(j.to==='osumi'?'茶屋で源太とお澄が芋粥を配っている。':'井戸端でお澄と源太が種芋を守っている。'):speaker(j.to).where+'で'+pairNames(j)+'が一緒に働いている。',4300);
   }else if(D.log(game,'study').length===3&&D.harvest(game)){
    toast('芋が掘れた。お澄と二つの畑を比べよう。',4000);
@@ -637,7 +642,7 @@
   }).join('');
   const built=Object.values(Meet.ways.profile(game).ventures);
   const connections=built.length?'<h2>町に残した仕事</h2><div class="venture-list">'+built.map(v=>
-   '<div class="venture-note"><strong>'+v.name+'</strong><div class="chain">'+btn('go:'+v.host,face(v.host)+label(v.host))+btn('go:'+v.partner,face(v.partner)+label(v.partner))+'</div></div>').join('')+'</div>':'';
+   '<div class="venture-note"><strong>'+v.name+'</strong>'+(v.friend?'　'+label(v.friend)+'の紹介':'')+(v.legacy==='cash'?'・稼ぎ＋2文':v.legacy==='give'?'・人助け＋2文':'')+'<div class="chain">'+btn('go:'+v.host,face(v.host)+label(v.host))+btn('go:'+v.partner,face(v.partner)+label(v.partner))+'</div></div>').join('')+'</div>':'';
   return header+shopSummary()+connections+(game.met.length?list:'<p>気になる人に声をかけよう。</p>')+current+log;
  }
  function panel(id){

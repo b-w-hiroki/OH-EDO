@@ -457,3 +457,5 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
 .woodcut:is(.study,.harvest,.share,.store){background-image:url(art/imobatake.webp)}
 .scroll-art.inheritance{background-image:url(art/nokoru.webp)}
 .role-art:is(.rpic4,.rpic5,.rpic6,.rpic7){background-image:url(art/sabaki.webp)}
+.venture-sign:is(.seal-cash,.seal-give)>b::after{content:"";position:absolute;right:-10px;top:-9px;width:17px;height:17px;border:2px solid #fff1be;border-radius:50%;box-shadow:0 1px 3px #3a1a0f99;background:radial-gradient(circle,#fff4ba 16%,#bc7b21 18% 48%,#ffe191 50% 65%,#935421 67%)}
+.venture-sign.seal-give>b::after{background:radial-gradient(circle at 34% 50%,transparent 20%,#ffedc2 22% 29%,transparent 31%),radial-gradient(circle at 66% 50%,transparent 20%,#ffedc2 22% 29%,transparent 31%),#a63525}
