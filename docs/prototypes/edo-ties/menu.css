@@ -39,6 +39,7 @@ body:not(.explained) .explanation{display:none!important}
  content:"";height:7px;width:7px;border-top:2px solid #ae442c;
  border-right:2px solid #ae442c;transform:rotate(45deg);margin-right:4px
 }
+#drawer #menu .stroll{display:flex;align-items:center;min-height:48px;padding:10px 14px;background:#155f5b;color:#fffaf0;border-radius:7px;text-decoration:none;font-weight:700}
 #menu input{accent-color:#146763;cursor:pointer;width:20px;height:20px;margin:0}
 #menu footer{font-size:12px;text-align:center;color:#725e45;margin:5px 0 0;padding:0}
 #drawer :is(details,h2,h3,button,summary,select){scroll-margin-top:62px}

@@ -5,6 +5,9 @@ const read=(name,encoding='utf8')=>fs.readFileSync(path.join(__dirname,name),enc
 const {parse}=require(process.env.MARKED_PATH||'marked');
 const files={'OH-EDO-core-v03.md':'core','lives.md':'lives','town-seasons.md':'towns'};
 let html=read('town.html').replace('<link rel="stylesheet" href="menu.css">',()=>'<style>'+read('menu.css')+'</style>');
+// The separate walking game lives beside the sources in a checkout only.
+html=html.replace(/<a class="stroll"[^>]*>.*?<\/a>/,'');
+assert(!html.includes('href="walk.html"'));
 let documents=0;
 html=html.replace(/<article><a href="([^"]+\.md)">.*?<\/a><\/article>/g,(_,name)=>{
  assert.ok(files[name]);documents++;

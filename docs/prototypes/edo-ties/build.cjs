@@ -20,6 +20,9 @@ if (flags.includes('--refresh-notes')) {
   fs.writeFileSync(path.join(__dirname, 'index.html'), html);
 }
 
+// The separate walking game lives beside the sources in a checkout only.
+html=html.replace(/<a class="stroll"[^>]*>.*?<\/a>/,'');
+assert(!html.includes('href="walk.html"'));
 // Resolve styles first so the illustrated scenes work in a file:// copy too.
 html = html.replace(/<link rel="stylesheet" href="(stage|menu)\.css">/g,
   (_, name) => '<style>\n' + read(name + '.css') + '</style>');
