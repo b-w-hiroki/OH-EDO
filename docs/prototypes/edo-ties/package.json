@@ -1,0 +1,9 @@
+{
+  "name": "oh-edo-ties-prototype",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node balance.cjs && node test-flow.cjs && node test-story.cjs && node build.cjs --check",
+    "build": "node build.cjs"
+  }
+}

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OH！EDO！　縁の行方｜成り上がりの設計帖 0.2</title><style>
+:root{--paper:#fffdf5;--line:#dccdaf;--ink:#153343;--muted:#625b4e;--red:#a13721;--warm:#f5eddc;--teal:#1d6056;--serif:"Hiragino Mincho ProN","Yu Mincho",serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f5efdf;color:var(--ink);font:16px/1.76 system-ui,"Yu Gothic","Hiragino Sans",sans-serif;overflow-wrap:anywhere}
+header{background:linear-gradient(90deg,#0b2b3bf7 0%,#102f40e0 34%,#0f283743 71%,#14364911),url(../../../public/assets/edo/backgrounds/well.webp) center 51%/cover;color:#fffaf1;border-bottom:4px solid #ab432a}
+.wrap{width:min(1080px,94%);margin:auto}
+header .wrap{padding:26px 8px 32px}
+h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4,.serif{font-family:var(--serif);line-height:1.47}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:.08em;margin:2px 0}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:21px}
+header p{font-weight:500;text-shadow:0 1px 4px #122f3d}
+.seal{font-size:15px;display:inline-block;border:1px solid #f3ddbd;background:#a53621;color:#fff7e9;font-weight:bold;padding:0 6px;border-radius:3px;letter-spacing:.05em;margin-right:9px}
+nav{background:#fffaf0;border-bottom:1px solid var(--line)}
+nav .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+button,select{font:inherit;line-height:1.55;color:inherit;background:#fffdf7;cursor:pointer;min-height:46px;max-width:100%;border:1px solid #cdbd9f;border-radius:6px;padding:8px 14px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #428a83;outline-offset:2px}
+button:hover:not(:disabled){border-color:var(--red);background:#fff6e6}
+nav button{border:none;border-bottom:3px solid transparent;padding:12px 4px;background:none;font-weight:650;border-radius:0}
+nav button[aria-current=true]{border-color:var(--red);background:#fcf0de;color:var(--red)}
+main{padding:22px 0 30px}.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
+.caption{color:var(--red);font-weight:700;font-size:14px;letter-spacing:.065em}
+.small,small{font-size:14px;color:var(--muted);line-height:1.65}
+.card,article{padding:25px;background:var(--paper);border:1px solid var(--line);border-radius:9px;min-width:0;box-shadow:0 4px 8px #492b0d06}
+.spread{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);align-items:start;gap:18px}
+#play,#story,#compare,#notes{scroll-margin-top:10px}
+.spread>.card{border-top:4px solid var(--ink)}
+.pills,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pills{margin:12px 0}.pills button,.mini{padding:7px 10px;font-size:14px}
+button[aria-pressed=true],.main,.main:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:#fff}
+button[aria-pressed=true]:hover:not(:disabled){background:#254d58}
+.row{justify-content:space-between}.amount{color:var(--teal);font-weight:700;white-space:nowrap}
+.progress{display:flex;gap:5px;margin:9px 0 20px}
+.progress i{flex:1;height:4px;background:#e7deca;border-radius:3px}
+.progress i.done{background:var(--teal)}.progress i.current{background:#c54f2a}
+.shout{font-size:17px;margin:9px 0 14px;line-height:1.75}
+.voice,.why{margin:14px 0;padding:13px 15px;background:#f4ecdc;border-left:3px solid var(--red);border-radius:4px}
+.voice{display:flex;gap:13px;align-items:center}
+.voice p{font-family:var(--serif);font-size:17px;line-height:1.7;font-weight:bold}
+.face{background:#ebddc5;width:65px;height:65px;object-fit:contain;flex-shrink:0;border-radius:50%;border:1px solid #d2bfa3}
+.why{background:#eaf1e9;border-color:var(--teal);font-size:15px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:15px}
+.opt button{text-align:left;display:flex;align-items:center;gap:14px;background:#fffdf8;border-color:#cbbfa4;padding:14px 16px}
+.opt button::after{content:'›';font-size:24px;color:var(--red);margin-left:auto}
+.opt .face{height:50px;width:50px}.opt strong{display:block;font-size:17px}.opt small{display:block;margin-top:4px}.opt .flag{color:var(--red);display:block;font-size:13px;font-weight:700}
+.opt button:hover:not(:disabled){background:#fbf1df;border-color:var(--red)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin:18px 0 0;padding-top:14px}
+.area{padding:14px 0;border-bottom:1px solid var(--line)}
+.area:last-child{border:0;padding-bottom:0}.area p{margin-top:5px}
+.log{list-style:none;margin:0;padding:0;font-size:15px}
+.log li{padding:11px 0 10px 18px;border-bottom:1px dashed #daceb8;position:relative}
+.log li:before{content:'';position:absolute;left:0;top:20px;width:8px;height:8px;background:#b14b34;border-radius:50%}
+.log li:last-child{border-bottom:0}.log li small{display:block}
+.log b{color:var(--teal)}.red{color:var(--red)}.action{font-size:14px;font-weight:bold;color:var(--teal)}
+.stat{border-top:1px solid var(--line);margin-top:12px;padding:10px 0 0}.stat b{display:block;font-size:14px;color:var(--teal)}
+.underline{display:inline-block;border-bottom:2px solid var(--red);padding-bottom:2px}
+details{margin-top:15px}summary{cursor:pointer;min-height:44px;font-weight:bold;color:var(--teal);padding:6px 0}
+#evidence{margin:14px 0}.compact{margin-top:14px}
+#compare .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:15px 0}
+.snap h3{color:var(--red);font-size:23px}.snap b{font-size:14px}
+.snap .outcome{font-size:19px;font-family:var(--serif);font-weight:700;margin-top:10px}
+article{max-width:890px;margin:auto;padding:clamp(22px,4vw,52px)}
+article h2{margin:36px 0 18px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+article h3{color:var(--red);margin:22px 0 10px}article p,article ul,article ol{margin:12px 0}
+article li{margin:8px 0}ul,ol{padding-left:1.4em}
+a{color:#145952;text-underline-offset:3px}blockquote{margin:14px 0;border-left:3px solid var(--red);background:var(--warm);padding:7px 14px}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px}td,th{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{background:var(--ink);color:white}td:first-child{font-weight:bold;min-width:6em}tr:nth-child(even){background:#f5efdf}
+code{background:#eee5d2;font-size:.94em}footer{text-align:center;font-size:13px;color:var(--muted);margin:6px auto 32px;padding:0 14px}
+@media(max-width:800px){
+ header .wrap{padding:15px 5px 18px}header p{font-size:14px}header{background-position:60% 45%}header h1{font-size:32px}nav button{font-size:15px}main{padding-top:12px}
+ .spread{grid-template-columns:minmax(0,1fr);gap:12px}.intro{display:block}.intro .small{margin-top:4px}
+ .card,article{padding:16px}.pills{gap:6px}.pills button{padding:7px 9px;font-size:14px}.voice{gap:10px;padding:10px 12px;align-items:flex-start}
+ .face{width:46px;height:46px}.voice p,.shout{font-size:16px}.opt button{gap:10px;padding:12px}.opt strong{font-size:16px}.opt .face{width:43px;height:43px}.progress{margin-bottom:14px}
+ #compare .duo{grid-template-columns:minmax(0,1fr)}.why{padding:11px 12px}
+ table,tbody,tr,td{display:block}thead{display:none}td{padding:6px 10px;border:0}td:before{content:attr(data-th);display:block;color:var(--muted);font-size:14px}td:first-child{background:#ecdfc8}td:first-child:before{display:none}tr{margin:14px 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+}
+@media(max-width:360px){.card{padding:13px}.opt button{padding:10px;gap:8px}.opt .face{width:36px;height:36px}.seal{font-size:13px}.mini{padding:7px 8px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="small" style="color:inherit"><span class="seal">OH！EDO！</span>成り上がりの設計帖　第二稿</div><h1>縁の行方</h1><p>水を運んだあの日を、誰が覚えているだろう。</p></div></header>
+<nav aria-label="章"><div class="wrap" id="tabs"><button data-tab="play" aria-current="true">町で試す</button><button data-tab="compare">人生を比べる</button><button data-tab="notes">設計ノート</button></div></nav>
+<main class="wrap">
+<noscript>
+<style>nav,#play,#compare{display:none!important}#notes[hidden]{display:block!important}</style>
+<p class="why">選択を試す場合は、JavaScriptが使えるブラウザで開いてください。以下から設計と比較例を読めます。</p>
+</noscript>
+<section id="play">
+<div class="spread"><div class="card" id="story" tabindex="-1"></div>
+<aside><div class="card" id="book"></div><details class="card" id="trial"><summary>別の場面から試す</summary>
+<p class="small">見本を選ぶと、いまの歩みは入れ替わります。「人生を比べる」に残した記録は消えません。</p>
+<div class="opt" id="jump"></div>
+</details></aside></div></section>
+<section id="compare" hidden></section>
+<section id="notes" hidden><article><!-- notes:start -->
+<h2 style="margin-top:0">OH！EDO！　縁の行方</h2>
+<p>成り上がりの設計帖 0.2　｜　2026年12月18日　｜　birdman studio</p>
+<blockquote>
+<p>「あんたが今日いなくても、魚はちゃんと届いたよ」</p>
+<p>井戸で水を運んだときには、一軒の役に立てただけだった。今朝は荷主と煮売り屋が自分たちで話をつけ、その家に魚が届いた。自分はもう、別の町の仕事を引き受けられる。</p>
+</blockquote>
+<p><strong>今回の仮説は、稼ぎを一度手放しても、誰かに託せる仕事と新しい行き先が増えれば、出世した実感が生まれること。</strong> 一方で、顔を合わせるたびに自分の手で届ける商いも成立させる。どちらに価値を感じたかは試遊で確かめる。</p>
+<h2>まず、一日だけ選び直す</h2>
+<p>比較版の「人生を比べる」で「手仕事と引き継ぎ」を開く。甲と乙の11日目までは同じ。「12日目から試す」で、同じ二人を前に自分で決め直せる。初めて試す人は、先に「町で試す」で一度遊ぶと、先の展開を知らずに判断できる。</p>
+<table>
+<thead>
+<tr>
+<th>日</th>
+<th>自分が運び続ける甲</th>
+<th>二人を結ぶ乙</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6〜9</td>
+<td>通りの片づけ、水運び、源太の紹介。お澄に約束した届け先の確認も自分でする</td>
+<td>同じ</td>
+</tr>
+<tr>
+<td>10</td>
+<td>お澄の推薦で長屋の世話役に。来られない家を先に回る</td>
+<td>同じ</td>
+</tr>
+<tr>
+<td>11</td>
+<td>お澄の注文帳を持って荷主のお滝のところへ。残り10文</td>
+<td>同じ</td>
+</tr>
+<tr>
+<td>12</td>
+<td>自分が注文札を確認する。手間賃を受け取り16文</td>
+<td>二人に札の扱いを決めてもらう。稼ぎはなく10文</td>
+</tr>
+<tr>
+<td>13</td>
+<td>指名を受けてもう一度働き、22文。隣町の頼みは断る</td>
+<td>自分がいなくても一籠が届く。隣町の飛脚・新六の頼みを受けて14文。次の朝市に誘われる</td>
+</tr>
+</tbody></table>
+<p>この8文の差には二日分の意思決定が含まれる。<strong>「一手だけ変える」の見本では、どちらも13日目に新六の頼みを受ける。</strong> 甲は20文で元の家に魚が届くのが遅れ、乙は14文で両方が回る。6文を払って一件を遅らせずに済ませたいかが、より正確な問いになる。</p>
+<h2>何が変わると、人生が変わるか</h2>
+<table>
+<thead>
+<tr>
+<th>仕組み</th>
+<th>遊びの中で確かめること</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>目線</td>
+<td>同じ品不足を魚屋、大家、子ども、火消し、瓦版屋に聞く。その人の困りごとと自分が使える手が分かる。聞く回数で出世しない</td>
+</tr>
+<tr>
+<td>実績</td>
+<td>同じ分野で異なる二日に働くと、見ていた人が仕事を任せる。最後の一日でほかの分野の実績を消さない</td>
+</tr>
+<tr>
+<td>推薦</td>
+<td>紹介や偶然で受けた一件を自分で完遂すると、頼んだ本人から推薦される。役目が重なれば、自分で一つ選ぶ</td>
+</tr>
+<tr>
+<td>運</td>
+<td>いつもの朝、荷船の遅れ、空いた刷り場。以前の縁があれば同じ機会でも鍵や先刷りを預かり、代役代も下がる。偶然の仕事を断れる</td>
+</tr>
+<tr>
+<td>信用</td>
+<td>頼まれる前の辞退、約束の本人履行、代役への引き継ぎ、未履行を区別する。未履行でも無関係な分野では立場を得られる</td>
+</tr>
+<tr>
+<td>拡大</td>
+<td>相手から名指しされる、別の相手に会う、二人を直接つなぐ、自分抜きで仕事が続く、を別々の出来事として残す</td>
+</tr>
+</tbody></table>
+<p>同じ役目でも違う展開を用意した。源太に紹介されて長屋の世話役になれば、お澄が注文帳を託す。順番札と売り方の工夫で同じ役目になった人には、おかみさんが注文取りを依頼する。後者も翌日お澄に会えるが、二人だけで仕事が回り始めるのは早くても試作の翌日になる。</p>
+<h2>一日に一つ、引き受けるものを決める</h2>
+<table>
+<thead>
+<tr>
+<th>日</th>
+<th>判断</th>
+<th>残すもの</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6</td>
+<td>祭りの通り、落とし物、店じまいのどれを引き受けるか</td>
+<td>火消し頭、瓦版屋、熊さんの目撃。防火、知らせ、商いの実績</td>
+</tr>
+<tr>
+<td>7</td>
+<td>自分で水を運ぶ、順番を決める、双方の話を聞く</td>
+<td>源太、おかみさん、熊さんの口添え。順に暮らし、暮らし、商いの実績</td>
+</tr>
+<tr>
+<td>8</td>
+<td>自力3案、紹介2案、偶然0〜1案のうち一件</td>
+<td>働いた分野、紹介元と相手、受けた約束。自力で河岸へ走れば15文。店同士をつなげば熊さんの協力</td>
+</tr>
+<tr>
+<td>9</td>
+<td>本人履行、現場に出て代役を頼む、または借りを残して現場へ。先約なしなら現場を選ぶ</td>
+<td>本人の推薦か、現場の実績。代役は8文、6日目と偶然の縁が重なると4文。手持ち10文で開始</td>
+</tr>
+<tr>
+<td>10</td>
+<td>市の差配人、長屋の世話役、夜回りの世話人、町の聞き役、あるいは手伝いとして相談に加わる</td>
+<td>単独の二案か連名の一案を選ぶ。役目がなければ意見を出し、次の仕事を得る</td>
+</tr>
+<tr>
+<td>11</td>
+<td>指名を受ける、連名の続きを相談する、通常の仕事に出る、借りを返す</td>
+<td>選べる案は履歴で変わる。通常の仕事のみ4文。指名や共同作業の相談は無給</td>
+</tr>
+<tr>
+<td>12</td>
+<td>自分で一件働くか、関係を進めるか</td>
+<td>自分で働けば6文。二人がそろっていれば引き継ぎ、まだなら顔合わせ、借りがあれば返済ができる</td>
+</tr>
+<tr>
+<td>13</td>
+<td>新しい頼みに乗るか、現在の仕事を続けるか</td>
+<td>別の仕事は4文と新六の縁、自分で続ければ6文。取り決め済みなら隣のきぬへ段取りを伝えられる。顔合わせ済みなら明日からの合意も可能。借りが残れば返せる</td>
+</tr>
+</tbody></table>
+<p>金額は試作用。8日目の売れ残りや10日目に断った商いは相手への責任と物語上の損失として扱い、金額の設定はしていない。8日目の巡り合わせは開始時に平穏5、遅れ3、刷り場2の比で決める。普段の一手戻しは同じ朝を保つ。8日目の比較操作で明示的に変えることもできる。</p>
+<h3>本人が果たした約束は何になるか</h3>
+<table>
+<thead>
+<tr>
+<th>預けてくる人</th>
+<th>本人だけが預かれるもの</th>
+<th>訪ねる相手とできる仕事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>煮売り屋のお澄</td>
+<td>注文帳</td>
+<td>荷主のお滝と長屋への朝の一籠</td>
+</tr>
+<tr>
+<td>荷主のお滝</td>
+<td>掛けの札</td>
+<td>煮売り屋のお澄と朝の品の取り置き</td>
+</tr>
+<tr>
+<td>鳶の伊助</td>
+<td>夜番の道順絵図</td>
+<td>摺師の弥吉と夜道の案内</td>
+</tr>
+<tr>
+<td>摺師の弥吉</td>
+<td>刷り上がる前の一枚</td>
+<td>鳶の伊助と路地の名の確認</td>
+</tr>
+</tbody></table>
+<p>たとえば9日目の約束を守っても、10日目に別の分野を選ぶ自由は残る。本人の信用を見込んだ11日目の指名も残す。代役で筋を通した場合はこの預かり物を得ないが、9日目に別の実績を積んでいる。借りを返した場合は将来のつながりを開き直し、過去の日付の推薦は付けない。</p>
+<h3>誰と組むかで、町に残るものを変える</h3>
+<table>
+<thead>
+<tr>
+<th>連名の二分野</th>
+<th>10日目に試せること</th>
+<th>二人に任せた後、13日目に目にするもの</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>商いと暮らし</td>
+<td>長屋の朝の定期便</td>
+<td>空の籠に次の札を結ぶだけで、魚が届く</td>
+</tr>
+<tr>
+<td>暮らしと防火</td>
+<td>夜番と水桶を見回る</td>
+<td>遠い路地の桶に町人が水を張っている</td>
+</tr>
+<tr>
+<td>暮らしと知らせ</td>
+<td>頼み事を集めて刷る</td>
+<td>仕立てを引き受ける返事が貼り紙に残る</td>
+</tr>
+<tr>
+<td>商いと知らせ</td>
+<td>河岸に入荷予定を出す</td>
+<td>荷主からの知らせで店の札が掛け替わる</td>
+</tr>
+<tr>
+<td>商いと防火</td>
+<td>荷車と夜店の通りを分ける</td>
+<td>夜番の合図で店が軒先を空ける</td>
+</tr>
+<tr>
+<td>防火と知らせ</td>
+<td>辻に案内を立てる</td>
+<td>通れない道が直された絵図が辻に掛かる</td>
+</tr>
+</tbody></table>
+<p>連名の相談ができることと、二人で自走できることを分ける。10日目に連名案を実際に選んだ場合だけ、翌朝に試行結果と続きの相談が出る。さらに11日目に二人と話し、12日目に直接の引き継ぎに双方が同意して、13日目に初めて主人公抜きの結果を見せる。本人の指名から紹介を受けても同じ段階に進める。</p>
+<p>連名できる人が複数いる場合は、別の役目の推薦者、別分野で筋を通した約束の相手、店同士をつないだ熊さん、具体的な目撃と口添えの順で一人を出す。借りが残る間は連名を保留する。今後、協力者を自分で選びたいという反応が多ければ候補の出し方を見直す。</p>
+<h2>前回の偏りを調べ直した</h2>
+<p>前回は本人履行が一手、代役が四つの現場を選べるため、母数が違っていた。今回は8日目までの過去を同じにし、約束がある72組のそれぞれで9日目を選び直した。運の3種類は各一回で重み付けしていない。金額は10文から。<strong>数えたのは連名が成立する入力の組み合わせで、実際のユーザーの行動や物語の種類を示す数字ではない。</strong></p>
+<table>
+<thead>
+<tr>
+<th>9日目の選択</th>
+<th align="right">10日目に連名が可能な過去の数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本人が果たす・初稿</td>
+<td align="right">5 / 72</td>
+</tr>
+<tr>
+<td>本人が果たす・目撃と再会の場面を3件追加</td>
+<td align="right">14 / 72</td>
+</tr>
+<tr>
+<td>本人が果たす・商いに専念する道も追加した第二稿</td>
+<td align="right">17 / 72</td>
+</tr>
+<tr>
+<td>代役に頼み、火元を見て回る</td>
+<td align="right">14 / 72</td>
+</tr>
+<tr>
+<td>代役に頼み、荷の道を引き直す</td>
+<td align="right">22 / 72</td>
+</tr>
+<tr>
+<td>代役に頼み、声を集めて知らせる</td>
+<td align="right">14 / 72</td>
+</tr>
+<tr>
+<td>代役に頼み、戸別に無事を確かめる</td>
+<td align="right">32 / 72</td>
+</tr>
+</tbody></table>
+<p>代役で四つの現場から都合の良い仕事を探せば66組で連名できる。どの現場を選んでも連名できるのは2組。最終版では本人だけ3組、どちらでも14組、代役でいずれかの現場なら52組、双方不可3組。<strong>「代役を頼めばいつでも得」とは言えない。まだ戸別確認で実績を積む道は強い。</strong></p>
+<ul>
+<li>追加した三つの出会いは、店じまいと順番札を経た配達に熊さんが品を出す、通りの片づけと井戸の仲裁を経た荷台の始末に熊さんが店主を集める、通りの片づけと刷り場での確認を受け火消し頭が夜道の案内に協力する、というもの。</li>
+<li>四つ目は商い一筋の道。店じまいを手伝い、口論を仲裁し、お滝から掛けで預かった魚の売れ残りを自分で引き取る。それを見たお滝がおかみさんに口を利く。本人だけが連名できる3組は、この一つの経路で朝の巡り合わせだけが違う。</li>
+<li>盛り込まなかった分岐もある。同じ商い一筋でも、二店で借りた商品の精算を終えただけなら、その仕事で新しい推薦者までは現れない。立場を得ても人の輪が広がらない周回を残した。</li>
+</ul>
+<h2>検証と次の設計判断</h2>
+<p>計算と画面に渡す選択文を検査した。9日目まで972通り、10日目の決定まで2,421通り、13日目の結果まで16,737通り。全4役で推薦と実績の双方から到達でき、連名の全6組でどちらの立場からも組める。期限、代役費用の境界、借りの返済と残存、先の日の出来事の先出し、同じ入力の再現も検査対象に含めた。画面部品には簡易な代用品を使用。ブラウザでの表示、実機の操作、初見の試遊は未確認。</p>
+<h3>まだ弱いところ</h3>
+<ol>
+<li><strong>銭を手に残す意味が薄い。</strong> 代役代を払った後に大きな使途がない。次の朝市で「6文の元手で自分の売り台を借りる」と「既存の取引先に頼り、儲けを分ける」を比較し、現金と縁の両方を生かす。価格は仮。</li>
+<li><strong>紹介の先が見えすぎる。</strong> 8日目の立ち話は相手の事情と使える伝手を示す。仕事自体は過去の行動で決まり、立ち話だけで候補は変わらない。次は頼みを聞いた人にだけ交渉条件が一つ見える案を、聞き回りが義務にならないかと併せて比べる。</li>
+<li><strong>長く任せられるかは未検証。</strong> 今回証明できるのは自分がいない一朝だけ。増水などで二人の取り決めが一度だけ揺らぎ、慣例を守るか、困った別の家を先にするかを次の一話にする余地がある。新六の朝市ときぬへの伝授の先はまだ描いていない。</li>
+<li><strong>関係の深さと広さを別々に確かめたい。</strong> 人に渡す道にだけ華やかな後日談を置くと、毎日自分で配達する遊びが弱くなる。同じ家に通った人しか知らない秘密や恩返しを一つ返す案も対照にする。</li>
+</ol>
+<h3>初見で見たい三つの反応</h3>
+<p>操作を説明せず一周。その後で、誰に何を任されるようになったか、もう一度なら何日目の誰に会いたいか、最後に自分がいないと何が止まるかを聞く。先に人名や仕組みを教えない。次に同じ11日目までの記録で12日目の一手だけを変え、13日目は同じ新六の頼みを選ぶ。自分の言葉で違いを説明できるかを記録する。</p>
+<ul>
+<li>役名だけ答える場合は、訪ねてくる人と実際の決定を強める。</li>
+<li>稼ぎだけ答える場合は、誰が恩恵を受け誰が待つのかを可視化してから、報酬額をいじる。</li>
+<li>全員が紹介を使う場合は、自力で積み上げた実績からしか得られない裁量を一つ試す。全員が代役を使う場合は、本人への指名が行動を決める前に予感できるかを見る。</li>
+</ul>
+<h2>本編につなぐ際の境界</h2>
+<p><a href="https://github.com/b-w-hiroki/OH-EDO/tree/4c77265e3da0293c62cf228c75c86832204b619e">本編の参照点</a> と <a href="OH-EDO-core-v01.md">初稿の設計書</a> を引き継ぐ。今回の成果は独立した設計試作。1〜5日目、本編の総合ランク、10日目の既存三方針、実機保存、後半の横向き進行問題の修正は含まない。ブラウザを閉じると記録は消える。</p>
+<p>採用時は主行動の履歴に加えて、紹介元と先、目撃した行動、約束と履行手段、役目を頼んだ人、二人の合意日と初回成立日を別々に保存する。試作内の「6日目の紹介」などを本編の保存IDに流用せず、相手と仕事の組で識別する。二人の合意を先に記録し、翌朝に実際に一件が完了したときだけ町の変化を記録する。役目選択・引き継ぎ・日付更新で途中再開しても、手間賃や町の変化が二重に付かないようにする。</p>
+<!-- notes:end --></article></section>
+</main><footer>OH！EDO！　／　birdman studio　／　設計用 0.2<br>6〜13日目の試作。本編とデータを共有しません。記録はこの画面を閉じるまで。</footer>
+<script src="rules.js"></script>
+<script src="after.js"></script>
+<script>
+const portraits = {
+  "child": "../../../public/assets/edo/characters/renewed/portraits/child.webp",
+  "landlord": "../../../public/assets/edo/characters/renewed/portraits/landlord.webp",
+  "firechief": "../../../public/assets/edo/characters/renewed/portraits/firechief.webp",
+  "fishmonger": "../../../public/assets/edo/characters/portraits/fishmonger.png",
+  "newsman": "../../../public/assets/edo/characters/portraits/newsman.png"
+};
+</script>
+<script src="ui.js"></script>
+</body></html>
