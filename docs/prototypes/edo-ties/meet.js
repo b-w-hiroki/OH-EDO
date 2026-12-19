@@ -43,8 +43,9 @@ const Meet=(()=>{
  job('loads','boat','sue','舟の荷を長屋へ回す','今度は大荷物だ。おかみさんに人足の手配を頼んでくれ。',11,'あんたの船荷なら、みんなで運ぶよ。','辰さんの舟と長屋で荷を回すよ。あんたが橋渡し役だ。',['judge','berth']);
  job('print','news','osumi','茶屋の評判を聞く','今度の一面は食べ歩きだ。お澄さんに売りを聞いてくれ。',6,'名物は井戸水で炊く朝粥だよ。','瓦版屋さんに献立を知らせるよ。これで客が増えるね。',['proof']);
  job('express','shin','otaki','隣町の注文を取る','隣町からの大口だ。お滝に納め日を聞いてきてくれ。',9,'隣町にまで名が通ったのかい。','新六の便を毎朝使うよ。あんたには次の市を任せたいね。',['letter']);
- const yatai=(typeof module==='undefined'?createYatai:require('./yatai.js'))(people,jobs);
- const initial=()=>({day:1,coin:10,met:[],guest:null,active:null,history:[],market:[]});
+ const michi=(typeof module==='undefined'?createMichi:require('./michi.js'))();
+ const yatai=(typeof module==='undefined'?createYatai:require('./yatai.js'))(people,jobs,michi);
+ const initial=()=>({day:1,coin:10,met:[],guest:null,active:null,history:[],market:[],michi:[]});
  const evening=s=>s.history.at(-1)?.day===s.day;
  const known=(s,id)=>Object.hasOwn(people,id)&&(!['news','shin'].includes(id)||s.guest?.id===id||s.met.includes(id));
  // A pair that agreed yesterday meets at the customer's door today.
@@ -81,6 +82,7 @@ const Meet=(()=>{
   return s.history.filter(h=>jobs[h.id].to===id).at(-1);
  }
  function title(s){
+  if(michi.role(s))return michi.role(s);
   const record=s.history, ties=record.filter(h=>h.how==='tie').length;
   if(record.some(h=>h.id==='fair'))return '市の差配人';
   if(record.some(h=>h.id==='loads'))return '河岸の顔役';
@@ -109,6 +111,18 @@ const Meet=(()=>{
   const id=ids.length>1&&roll>=.7?ids[1]:ids[0];
   s.guest={id,at};
   return id;
+ }
+ // A publisher can arrange a meeting at the northern crossing before the day's chance encounter.
+ function canInvite(s,id){
+  if(!michi.done(s,'press')||s.guest||evening(s)||!['news','shin'].includes(id))return false;
+  if(visit(s)?.from===id||jobs[s.active?.id]?.from===id)return false;
+  return !s.met.includes(id)||!yatai.sale(s);
+ }
+ function invite(s,id){
+  if(!canInvite(s,id))return false;
+  s.guest={id,at:'north'};
+  if(s.met.includes(id))Object.assign(s.guest,{returning:true,heard:false});
+  return true;
  }
  function speak(s,id){
   if(!known(s,id))return;
@@ -153,6 +167,8 @@ const Meet=(()=>{
   }
   const pair=visit(s);
   if(pair?.from===id)return {line:people[pair.to].name+'と一緒なら、もう大丈夫。お前さんのおかげだよ。'};
+  const memory=michi.memory(s,id);
+  if(memory)return {line:memory};
   if(h)return {line:h.how==='tie'?from.name+'とは、もう二人でやれるよ。たろうのおかげだね。':from.name+'の使いで来た、たろうだね。'+p.again};
   const tip={osumi:'井戸の源太、桶を抱えて困っていたよ。',otaki:'熊さんが売り先を探していたよ。',kinu:'橋や路地で飛脚を見かけたら、声をかけておくれ。'};
   return {line:!job&&!evening(s)&&!s.history.some(h=>jobs[h.id].from===id)&&tip[id]|| (first?p.first:p.again)};
@@ -214,6 +230,8 @@ const Meet=(()=>{
   s.day=raw.day;
   if(raw.guest&&raw.guest.id!==visit(s)?.from&&['shin','news'].includes(raw.guest.id)&&Object.hasOwn(encounters,raw.guest.at))s.guest={id:raw.guest.id,at:raw.guest.at};
   yatai.replay(s,raw.market);
+  michi.replay(s,raw.michi);
+  yatai.restoreTips(s);
   if(s.guest&&raw.guest.returning===true&&s.met.includes(s.guest.id)){
    s.guest.returning=true;s.guest.heard=raw.guest.heard===true;
   }
@@ -223,6 +241,6 @@ const Meet=(()=>{
   }
   return s;
  }
- return {people,spots,jobs,yatai,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,resume};
+ return {people,spots,jobs,yatai,michi,invite,canInvite,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,resume};
 })();
 if(typeof module!=='undefined')module.exports=Meet;

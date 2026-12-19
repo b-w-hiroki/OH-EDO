@@ -1,6 +1,6 @@
 'use strict';
 // One short, untimed order each day. Serving a skewer never uses up an errand.
-function createYatai(people,jobs){
+function createYatai(people,jobs,michi){
  const place={name:'団子屋台',where:'表通り',x:489,y:273};
  const tastes={
   child:[0,0,1],osumi:[0,1,2],kuma:[2,1,2],kinu:[1,0,1],news:[0,2,0],
@@ -18,18 +18,35 @@ function createYatai(people,jobs){
  const sale=s=>s.market.slice(-2).find(r=>r.day===s.day&&r.kind==='sale');
  const connected=(history,id)=>history.some(h=>h.how==='tie'&&[jobs[h.id].from,jobs[h.id].to].includes(id));
  const invited=s=>s.guest?.returning&&s.guest.heard?s.guest.id:'';
- function order(s){
+ // Cloth buyers become regulars the following day. This never changes how a stall was financed.
+ const clients=s=>michi.done(s,'cloth')?michi.log(s,'cloth').slice(1):[];
+ function customerSince(s){
+  const people=clients(s);
+  const date=people.length?s.michi.filter(r=>r.key==='cloth').at(-1).day:Infinity;
+  return (who,day)=>day>date&&people.includes(who);
+ }
+ function restoreTips(s){
+  const regular=customerSince(s);
+  for(const r of s.market){
+   if(r.kind==='sale'&&r.earned>2&&regular(r.who,r.day)){
+    r.earned++;r.patron=true;s.coin++;
+   }
+  }
+ }
+ const canPick=s=>owned(s)&&!invited(s)&&!sale(s)&&michi.done(s,'cloth');
+ function order(s,choice=''){
   if(sale(s))return null;
   // The newest introduction arrives first. Then rotate through familiar faces.
   const last=s.history.at(-1),prior=s.market.findLast(r=>r.kind==='sale');
   const known=s.met.length?s.met:['osumi'];
   const next=prior?(known.indexOf(prior.who)+1)%known.length:0;
   const fresh=last&&(!prior||prior.steps<s.history.length);
-  const who=invited(s)||(fresh?jobs[last.id].to:known[next]);
+  if(choice&&(!canPick(s)||!s.met.includes(choice)||!Object.hasOwn(tastes,choice)))return null;
+  const who=choice||invited(s)||(fresh?jobs[last.id].to:known[next]);
   const colors=tastes[who].slice();
   const repeat=s.market.filter(r=>r.kind==='sale'&&r.who===who).length;
   if(repeat%2)colors.reverse();
-  return {who,colors,bonus:!!invited(s)||connected(s.history,who),repeat};
+  return {who,colors,patron:owned(s)&&customerSince(s)(who,s.day),bonus:!!invited(s)||connected(s.history,who),repeat};
  }
  function open(s){
   const spent=cost(s);
@@ -47,10 +64,12 @@ function createYatai(people,jobs){
   s.market.push(ticket);
   return ticket;
  }
- function serve(s,colors){
-  const o=order(s);
+ function serve(s,colors,choice=''){
+  const o=order(s,choice);
   if(!o||!Array.isArray(colors)||colors.length!==3||!o.colors.every((c,i)=>c===colors[i]))return false;
-  return sell(s,o.who,!!invited(s));
+  const ticket=sell(s,o.who,!!invited(s));
+  if(o.patron){ticket.earned++;ticket.patron=true;s.coin++}
+  return ticket;
  }
  // Replay by day and errand count. A later job cannot finance an earlier shop.
  function replay(s,records){
@@ -77,6 +96,6 @@ function createYatai(people,jobs){
   s.market=cursor.market;
   s.coin=cursor.coin+s.history.slice(cursor.history.length).reduce((n,h)=>n+h.earned,0);
  }
- return {place,cost,owned,total,level,sale,order,open,serve,replay};
+ return {place,cost,owned,clients,restoreTips,canPick,total,level,sale,order,open,serve,replay};
 }
 if(typeof module!=='undefined')module.exports=createYatai;

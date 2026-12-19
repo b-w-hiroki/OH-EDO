@@ -231,3 +231,61 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
  .dumpling{width:30px;height:28px}
 }
 @media(prefers-reduced-motion:reduce){#world .ripple,.resident .sprite,.resident .call.new,.resident .call.aim,.fresh{animation:none}#world .light,#town{transition:none}}
+
+/* The prints, a bolt of cloth and the actual street plan all come back as keepsakes. */
+.woodcut{display:block;flex:none;width:100%;aspect-ratio:3/2;border-radius:5px;background:url(art/michi.webp) 0 0/200% 200% no-repeat}
+.woodcut.child{background-position:100% 0}
+.woodcut.survey{background-position:0 100%}
+.woodcut.kinu{background-position:100% 100%}
+.picture{position:relative;display:grid;place-items:center}
+.picture>.woodcut{max-width:min(100%,48vh);border-radius:8px;box-shadow:0 2px 3px #170c0022}
+.picture>b{position:absolute;bottom:8px;padding:4px 15px;background:var(--cream);color:#702913;font:800 18px/1.4 var(--serif);border:1px solid #a47b47;border-radius:4px}
+#body :is(.path-link,.entry){padding:6px;justify-content:flex-start;color:#782c18;background:#ffefcd;border-color:#cc9f60}
+#body .path-link .woodcut{width:47px}
+#body .entry{padding:7px;gap:12px;font:800 18px/1.4 var(--serif);background:#fffdf6;color:var(--ink)}
+#body .entry .woodcut{width:clamp(66px,20vw,112px)}
+#body .entry small{margin-top:4px;font:600 13px/1.5 system-ui}
+#body .entry.sealed span{background:#a43020;line-height:1;border:2px double white;outline:2px solid #a43020;color:white;rotate:-6deg;padding:3px;margin-right:4px}
+.imprint{padding:4px 6px 4px 11px;border-left:4px solid var(--red)}
+.imprint b{color:#803620;font:800 17px/1.5 var(--serif)}
+.imprint p{font-size:15px;margin-top:3px}
+.fabric{height:44px;display:grid;grid-template-columns:repeat(6,1fr);border-radius:4px;overflow:hidden;background-color:#164659;box-shadow:0 2px 3px #4d2c113b}
+.fabric i{border-right:1.5px dashed #eed6b3;background:radial-gradient(circle at 50% 100%,transparent 3px,#fce8c2 3px 4px,transparent 4px 7px,#fce8c2 7px 8px,transparent 8px 11px,#fce8c2 11px 12px,transparent 12px) 0 0/24px 12px}
+.fabric .empty{background:#e9d7b9;border-color:#bd9767}
+.fabric i:last-child{border:0}
+#body .cut{font-size:15px;padding:8px 10px}
+#body .cut span{font-size:13px}
+.prints,.directions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#body .prints button{display:block;text-align:center;padding:5px 5px 10px}
+#body .prints button b{display:block;margin-top:6px;font:800 18px var(--serif)}
+#body .prints button small{font-size:14px}
+.directions{grid-template-columns:repeat(4,1fr)}
+#body .directions button{justify-content:center;background-color:#19615e;color:white}
+.survey-map{position:relative;aspect-ratio:3/2;background:var(--street) center/cover;border-radius:6px;overflow:hidden;width:min(100%,50vh);margin:auto;box-shadow:0 2px 3px #33150840}
+.trace{position:absolute;width:100%;height:100%;left:0;top:0;pointer-events:none}
+.survey-map .inset{position:absolute;top:5%;right:4%;width:33%;rotate:5deg;outline:3px solid var(--cream);box-shadow:0 2px 6px #150800}
+.shop-print{position:absolute;width:70px;pointer-events:none;transform:translate(-50%,-55%);border:3px solid #fff4d2;box-shadow:0 0 0 4px #62351a,0 4px 6px #250d02}
+.shop-print .woodcut{border-radius:0}
+.resident .call.career{background:#803b21;border-color:#ffe7a4;color:white}
+.resident.survey-pin{--size:53px}
+.survey-pin i{position:absolute;inset:0 auto auto 5px;font:900 20px/37px var(--serif);background:#aa3620;color:#fff9e3;border:3px solid #fff0b0;border-radius:50%;width:43px;box-shadow:0 0 0 2px #693218}
+.survey-pin i:before{content:"";position:absolute;top:100%;width:6px;height:14px;background:#692d14;left:15px}
+@media(max-width:360px){
+ #body .entry{gap:7px;font-size:16px}
+ #body .entry small{font-size:12px}
+ #body .cut{font-size:14px;padding-inline:7px}
+ #body .cut span{font-size:12px}
+ #body .path-link{font-size:14px}
+}
+@media(max-height:500px){
+ .picture>.woodcut{max-width:32vh}
+ .survey-map{width:min(100%,48vh)}
+ .fabric{height:23px}
+ #body .cut{min-height:41px}
+}
+@media(max-height:420px) and (min-width:580px){
+ #body .entry .woodcut{width:63px}
+ #body .entry{padding:3px 8px;font-size:16px}
+ #body .entry small{margin-top:1px}
+ #body .survey-map{width:min(100%,37vh)}
+}
