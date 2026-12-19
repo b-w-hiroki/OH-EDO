@@ -11,6 +11,7 @@ function createWays(people){
   const k=r.key;
   if(!r.role){
    const run=p.runs[k]??={day:r.day,steps:[]};
+   if(r.action==='crossroads')run.lot=r.lot;
    if(r.friend)Object.assign(run,{friend:r.friend,line:r.line});
    run.steps.push(r.action);
    return;
@@ -19,6 +20,8 @@ function createWays(people){
   p.first[k]??=r.day;
   if(k==='ronin'&&r.proof==='cargo'&&!p.guardDay)p.guardDay=r.day;
   if(r.venture)p.ventures[k]={...r.venture,day:r.day,visits:0};
+  if(r.pupil)Object.assign(p.ventures[k],{pupil:r.pupil,bond:r.action,joined:r.day});
+  if(r.turn)Object.assign(p.ventures[k],{turn:r.turn,incident:r.incident,turned:r.day});
   if(r.legacy)Object.assign(p.ventures[k],{legacy:r.legacy,legacyDay:r.day});
   if(r.ventureWork&&p.ventures[k])p.ventures[k].visits++;
   if(r.school)p.school=r.school;
@@ -225,7 +228,12 @@ function createWays(people){
     people[c.friend].name+'「あの仕事ぶりは忘れないよ。腕も磨いたそうだね。あんたを先方に推しておいたよ」'};
   }
   const source=Object.keys(circles).find(a=>circles[a].other===k&&p.ventures[a]?.legacy==='give'&&p.ventures[a].legacyDay<day);
-  if(!source)return null;
+  if(!source){
+   const partner=Object.keys(pupils).find(a=>pupils[a].next===k&&p.ventures[a]?.turn==='together'&&p.ventures[a].turned<day);
+   if(!partner)return null;
+   const v=p.ventures[partner],friend=v.pupil;
+   return {friend,title:people[friend].name+'の推薦',line:people[friend].name+'「'+incidents[v.incident].title+'、あの時の働きを見た人がいるよ。'+people[ventures[k].host].name+'に会ってみな」'};
+  }
   const v=p.ventures[source];
   return {friend:v.host,title:v.name+'からの紹介',line:people[v.host].name+'「'+v.name+'での働き、みんな見てたよ。'+people[ventures[k].host].name+'があんたに頼みたいことがあるってさ」'};
  }
@@ -243,9 +251,64 @@ function createWays(people){
   const other=v.need==='guard'?p.guardDay:p.first[v.need];
   return !!other&&other<day;
  }
- function ventureStarted(run){return ['ventureStart','ventureWork','patron','returnFavor'].includes(run.steps[0])}
+ // An opening belongs to a specific shop. The invitation survives a missed day.
+ const pupils={
+  merchant:{next:'dojo',id:'osumi',title:'お澄の空っぽの重箱',ask:'お澄「売れ残りを捨てたくないんだ。舟で向こう岸にも届けられないかね？」',
+   share:'茶屋に舟の半分を貸す',solo:'別々の舟で客を競う',trade:'弁当船の船主',good:'お澄が舟べりに品書きを結んだ。二人で初めて向こう岸へ渡った。',bad:'お澄は古い小舟を借りた。明日から同じ河岸に二つの店が並ぶ。',tool:'お澄の弁当船',daily:'二艘で朝市を回る',proof:'books'},
+  monk:{next:'merchant',id:'child',title:'源太の小さな硯',ask:'源太「井戸で待つ間に字を覚えたよ。おいらも誰かに教えちゃだめかい？」',
+   share:'寺の一間を一緒に使う',solo:'井戸端に別の教場を開く',trade:'井戸端の読み手',good:'源太の初めての生徒は、自分の名を書きたい魚屋だった。',bad:'井戸端に小さな机が並んだ。どちらが上手に教えられるか、源太と知恵比べだ。',tool:'源太の書いた道しるべ',daily:'子らと町の手紙を読む',proof:'voice'},
+  dojo:{next:'monk',id:'sue',title:'おかみさんの拍子木',ask:'おかみさん「門弟の知らない路地なら、長屋の者が知ってるよ。夜番を任せちゃくれないかい？」',
+   share:'長屋と門弟で組を作る',solo:'別の組で腕を競う',trade:'長屋の夜番頭',good:'おかみさんの合図で門弟の提灯が一つずつ灯った。',bad:'長屋の組が一足先に夜道へ出た。先に迷い人を見つけた方が勝ちだ。',tool:'おかみさんの夜番組',daily:'二組で路地を巡る',proof:'cargo'}
+ };
+ const incidents=[
+  {title:'夕立で橋が通れない',line:'大橋の板が浮いて、帰れない人がいる。',at:'boat',help:'渡し場に人を集める',done:'辰が最後の一人を向こう岸へ送った。'},
+  {title:'宵祭りの迷い人',line:'提灯の波にまぎれ、連れとはぐれた人がいる。',at:'kuma',help:'魚屋の軒先を目印にする',done:'熊さんの店に、迎えの家族が駆け込んできた。'},
+  {title:'朝市から米が消えた',line:'一番舟が遅れた。長屋の朝飯に米が足りない。',at:'otaki',help:'蔵の残りを分けてもらう',done:'お滝が俵を開き、長屋の竈に火が戻った。'}
+ ];
+ function pupilOffer(s,k){return nextPupil(s.day,k,current(s))}
+ function nextPupil(day,k,p){
+  const v=p.ventures[k],c=pupils[k];
+  if(!Object.hasOwn(pupils,k)||!v||v.turn||p.runs[k]||p.last[k]?.day===day)return null;
+  if(v.pupil&&day<v.joined+2)return null;
+  return {key:k,at:v.host,friend:c.id,title:v.pupil?c.trade+'から急ぎの報せ':c.title,
+   mode:'pupil',action:v.pupil?'crossroads':'pupilStart'};
+ }
+ function pupilStage(k,run,p){
+  const c=pupils[k],v=p.ventures[k],name=people[c.id].name;
+  if(run.steps[0]==='pupilStart'){
+   const make=(n,line)=>({...reward(v.name+'の親方',n,line),pupil:c.id});
+   return task(c.id,c.title,c.ask,[option('shareRoof',c.share,'2文・相棒',make(2,c.good)),
+    option('standAlone',c.solo,'7文・好敵手',make(7,c.bad))]);
+  }
+  const scene=incidents[run.lot],ally=v.bond==='shareRoof';
+  if(run.steps.length===1)return task(c.id,scene.title,scene.line+'　'+name+'「'+(ally?'今度はこっちが助ける番だよ。':'今日は勝負を休んでもいいよ。')+'」',[
+   option('teamUp',c.tool+'を頼る',ally?'共に町へ・9文':'和解して町へ・5文'),
+   option('goAlone','自分の看板で引き受ける','独立・12文')]);
+  const team=run.steps[1]==='teamUp';
+  const lead=team&&!p.ventures[c.next]?'　明日から'+people[ventures[c.next].host].name+'に口を利いてくれる。':'';
+  const end={...reward(team?'町の世話頭':v.name+'の総元締',team?(ally?9:5):12,
+   scene.done+(team?name+'と二人の名が、町の札に並んだ。':name+'は自分の看板を掲げた。次の市でまた腕を競う。')+lead,team?c.proof:'',team?-1:0),turn:team?'together':'apart'};
+  const puzzles=[
+   ['一艘に三人。五人が待っている。舟は何艘いる？','二艘出す','一艘出す','まだ二人が岸に残るよ。'],
+   ['迷子の目印は、赤い提灯の下に魚の絵。どの店に声をかける？','赤い提灯の魚屋','青い提灯の魚屋','提灯の色を見てみよう。'],
+   ['三軒に二升ずつ。蔵には八升ある。何升残せる？','二升残す','四升残す','三軒で六升いるよ。']
+  ];
+  const [ask,yes,no,tip]=puzzles[run.lot];
+  const choices=[option('resolveTown',yes,'',end),miss('tryTown',no,tip)];
+  if((run.lot+run.day)%2)choices.reverse();
+  return task(scene.at,scene.help,(team?c.tool+'が到着。':'')+ask,choices);
+ }
+ function companion(s,id){
+  for(const [k,v] of Object.entries(current(s).ventures)){
+   if(v.pupil!==id)continue;
+   return pupils[k].trade+'　'+(v.turn==='together'?'今度も二人でやろう。':v.turn==='apart'?'次の勝負は譲らないよ。':v.bond==='shareRoof'?'あの日、場所を分けてくれたね。':'お互い自分の看板を守ろう。');
+  }
+  return '';
+ }
+ function ventureStarted(run){return ['ventureStart','ventureWork','patron','returnFavor','pupilStart','crossroads'].includes(run.steps[0])}
  function ventureStage(k,run,p){
   const v=ventures[k];
+  if(['pupilStart','crossroads'].includes(run.steps[0]))return pupilStage(k,run,p);
   if(run.steps[0]==='returnFavor'){
    const c=circles[k],other=ventures[c.other];
    const guest=p.ventures[k].friend;
@@ -263,9 +326,12 @@ function createWays(people){
    if(founded.legacy==='give')w.aid+=2;
    const earn={...reward(founded.name+'の世話役',w.earned,w.done),ventureWork:true};
    const care={...reward(founded.name+'の世話役',w.aid,w.pledge,w.proof,-1),ventureWork:true};
+   const c=pupils[k],team=founded.turn==='together';
+   const extra=founded.turn?[option('partnerWork',team?c.daily:'独立した二組で競う',team?'6文・証拠・疑い−1':'11文',
+    {...reward(team?'町の世話頭':founded.name+'の総元締',team?6:11,people[c.id].name+(team?'と仕事を終えた。二人で守った日の話が、今も町に残る。':'が先に店じまいした。「明日は負けないよ」'),team?c.proof:'',team?-1:0),ventureWork:true})]:[];
    return task(w.at,w.title,w.line,[
     option('ventureTrade',w.choice,w.earned+'文',earn),
-    option('ventureAid',w.care,w.aid+'文・'+evidence[w.proof]+'・疑い−1',care)
+    option('ventureAid',w.care,w.aid+'文・'+evidence[w.proof]+'・疑い−1',care),...extra
    ]);
   }
   if(run.steps[0]==='patron'&&run.steps.length===1){
@@ -330,6 +396,8 @@ function createWays(people){
    if(extra.mode==='return')normal.options.push(option('ventureWork',v.work,p.ventures[k].name));
    normal.options.push(option(extra.action,extra.title,extra.friend?people[extra.friend].name+'に会う':extra.mode==='start'?v.intro:p.ventures[k].name));
   }
+  const offer=nextPupil(day,k,p);
+  if(offer)normal.options.push(option(offer.action,offer.title,people[offer.friend].name+'に会う'));
   return normal;
  }
  const stage=(s,k)=>present(s.day,k,current(s),s.history);
@@ -344,7 +412,10 @@ function createWays(people){
    rec.friend=ref.friend;rec.line=ref.line;
   }
   let end=opt.end;
-  if(opt.risk){
+  if(action==='crossroads'){
+   if(!Number.isInteger(roll)||roll<0||roll>=incidents.length)return false;
+   rec.lot=roll;
+  }else if(opt.risk){
    if(!Number.isInteger(roll)||roll<0||roll>2)return false;
    rec.lot=roll;
    if(roll<opt.risk)end=opt.bust;
@@ -354,13 +425,15 @@ function createWays(people){
    if(end.venture)rec.venture={...end.venture};
    if(end.ventureWork)rec.ventureWork=true;
    if(end.legacy)rec.legacy=end.legacy;
+   if(end.pupil)rec.pupil=end.pupil;
+   if(end.turn){rec.turn=end.turn;rec.incident=p.runs[key].lot}
   }
   s.ways.push(rec);add(p,rec);
   return rec;
  }
  function step(s,key,action,at,roll=Math.random()){
   if(!Number.isFinite(roll)||roll<0||roll>=1)return false;
-  const lot=key==='evil'&&action==='double'?Math.floor(roll*3):undefined;
+  const lot=(action==='crossroads'||key==='evil'&&action==='double')?Math.floor(roll*3):undefined;
   const p=current(s),rec=apply(s,p,key,action,at,lot,s.market.length,s.history.length);
   if(!rec)return false;
   s.coin+=rec.earned;index(s.ways,p);
@@ -376,7 +449,7 @@ function createWays(people){
  }
  function unpack(row){
   const [day,key,action,at,jobs,market,lot]=row;
-  const draw=key==='evil'&&action==='double';
+  const draw=action==='crossroads'||key==='evil'&&action==='double';
   if(row.length!==(draw?7:6))throw Error('生き方の記録の長さ');
   return {day,key,action,at,jobs,market,lot};
  }
@@ -412,6 +485,6 @@ function createWays(people){
   if(!busy&&id===last.at)return last.key==='evil'&&last.heat>0?'菓子折りの件は、くれぐれも内密に。':last.role+'のたろう、今度も頼りにしてるよ。';
   return '';
  }
- return {keys,names,evidence,schools:mini.schools,profile,stage,step,pack,replay,scandal,memory,ventureOffer,ventureSites,ventureTalk,tomorrow};
+ return {keys,names,evidence,schools:mini.schools,profile,stage,step,pack,replay,scandal,memory,ventureOffer,ventureSites,ventureTalk,tomorrow,pupilOffer,companion};
 }
 if(typeof module!=='undefined')module.exports=createWays;

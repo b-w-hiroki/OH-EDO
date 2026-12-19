@@ -8,11 +8,11 @@ function check(s){
   assert.deepEqual(W.profile(restored),W.profile(s));
  }
 }
-function step(s,k,id){
+function step(s,k,id,roll=.4){
  const t=W.stage(s,k);assert(t);
  assert(M.speak(s,t.at),t.at);
  const action=id||t.options.find(o=>!o.miss).id;
- const r=W.step(s,k,action,t.at,.4);
+ const r=W.step(s,k,action,t.at,roll);
  assert(r,action);check(s);return r;
 }
 function errand(job,how){
@@ -62,3 +62,40 @@ for(const [job,k,other] of routes){
  }
 }
 console.log('PASS 辻の二人と源太、手間賃と紹介、三事業×二方針×二つの再会、次の紹介と手当、日跨ぎ・復元・不正履歴');
+const successors={monk:'merchant',merchant:'dojo',dojo:'monk'};
+let tested=0;
+for(const [job,k] of routes){
+ const start=errand(job,'tie');M.next(start);found(start,k,'ventureCare');
+ assert.equal(W.pupilOffer(start,k),null);
+ M.next(start);
+ for(const bond of ['shareRoof','standAlone']){
+  const branch=clone(start);
+  assert.equal(W.pupilOffer(branch,k).action,'pupilStart');
+  step(branch,k,'pupilStart');const who=step(branch,k,bond).pupil;
+  assert(W.companion(branch,who));M.next(branch);
+  assert.equal(W.pupilOffer(branch,k),null);
+  M.next(branch);assert.equal(W.pupilOffer(branch,k).action,'crossroads');
+  for(const lot of [0,1,2]){
+   const town=clone(branch);
+   step(town,k,'crossroads',(lot+.5)/3);
+   assert.equal(W.profile(town).runs[k].lot,lot);
+   const raw=clone(M.pack(town));raw.ways.at(-1)[6]=3;assert.throws(()=>M.resume(raw));
+   for(const move of ['teamUp','goAlone']){
+    const s=M.resume(clone(M.pack(town)));M.next(s);step(s,k,move);
+    const ui=W.stage(s,k);M.speak(s,ui.at);const before=clone(s);
+    assert.equal(W.step(s,k,'tryTown',ui.at),false);assert.deepEqual(s,before);
+    const r=step(s,k,'resolveTown'),team=move==='teamUp';
+    assert.equal(r.earned,team?(bond==='shareRoof'?9:5):12);
+    assert.equal(W.profile(s).ventures[k].incident,lot);
+    assert.equal(W.stage(s,k),null);M.next(s);
+    assert.equal(W.pupilOffer(s,k),null);
+    if(team)assert.equal(W.ventureOffer(s,successors[k]).friend,who);
+    else assert.equal(W.ventureOffer(s,successors[k]),null);
+    step(s,k,'ventureWork');assert.equal(step(s,k,'partnerWork').earned,team?6:11);
+    if(team){M.next(s);found(s,successors[k],'ventureEarn')}
+    tested++;
+   }
+  }
+ }
+}
+console.log('PASS 町の仲間と好敵手、三事件、日跨ぎ、誤答の再挑戦、紹介と独立、専用の日課 '+tested+' 通り');

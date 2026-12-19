@@ -21,10 +21,11 @@ function verify(html){
  const scripts=Array.from(html.matchAll(/<script(?: defer src="([^"]+)")?>([\s\S]*?)<\/script>/g),
   ([,file,inline])=>({file:file||'OH-EDO-walk.html',code:file?read(file):inline}));
  assert.equal(scripts.length,12);
- const keyV1='oh-edo-walk-1',keyV2='oh-edo-walk-2',keyV3='oh-edo-walk-3',keyV4='oh-edo-walk-4';
- function boot(raw=null,legacy=null,v2=null,v3=null){
-  const data=new Map([[keyV4,raw],[keyV3,v3],[keyV2,v2],[keyV1,legacy]]);
+ const keyV1='oh-edo-walk-1',keyV2='oh-edo-walk-2',keyV3='oh-edo-walk-3',keyV4='oh-edo-walk-4',keyV5='oh-edo-walk-5';
+ function boot(raw=null,legacy=null,v2=null,v3=null,v4=null){
+  const data=new Map([[keyV5,raw],[keyV4,v4],[keyV3,v3],[keyV2,v2],[keyV1,legacy]]);
   const nodes=new Map([...html.split('<script>',1)[0].matchAll(/\sid="([^"]+)"/g)].map(([,id])=>[id,node()]));
+  nodes.set('wayLine',node());
   const by=id=>nodes.get(id),window=node();
   const document=Object.assign(node(),{getElementById:by,createElement:node,hidden:false});
   const stage=Object.assign(by('stage'),{clientWidth:420,clientHeight:800});
@@ -39,7 +40,7 @@ function verify(html){
    cancelAnimationFrame(id){frames.delete(id)}
   });
   for(const {file,code} of scripts)vm.runInContext(code,ctx,{filename:file});
-  return {by,stage,pad,box,window,document,frames,data,getRaw:()=>data.get(keyV4),
+  return {by,stage,pad,box,window,document,frames,data,getRaw:()=>data.get(keyV5),
    now:()=>clock,skip:n=>clock+=n};
  }
  const {by,stage,pad,box,window,document,frames,now,skip,getRaw}=boot();
@@ -140,12 +141,32 @@ function verify(html){
   clickOp('chooseWay:monk@'+n+'@'+id);
  assert.match(body(),/施米所/);
  assert.equal(sim.data.get(keyV3),oldTown);
- const resumedTown=boot(sim.getRaw());
+ const resumedTown=boot(null,null,null,null,sim.getRaw());
+ assert.equal(resumedTown.data.get(keyV4),sim.getRaw());
  assert.equal(JSON.parse(resumedTown.getRaw()).state.coin,13);
  const parsed=m.resume(JSON.parse(resumedTown.getRaw()).state);
  assert.equal(m.ways.profile(parsed).ventures.monk.friend,'osumi');
+ // Walk from the new venture to a rival, then reconcile in a town incident.
+ function sleep(){
+  sim.by('menu').onclick();clickOp('rest');
+  sim.box.fire('click',{target:{closest:()=>({isConnected:true,dataset:{op:'morning'}})}});
+  assert(!sim.box.open);
+ }
+ sleep();sim.by('atlas').onclick();clickOp('pupil:monk');
+ clickOp('chooseWay:monk@4@pupilStart');clickOp('chooseWay:monk@5@standAlone');
+ assert.match(body(),/井戸端の読み手/);
+ sleep();sleep();sim.by('atlas').onclick();clickOp('pupil:monk');
+ clickOp('chooseWay:monk@6@crossroads');
+ assert(['rain','market','festival'].includes(sim.by('field').dataset.event));
+ clickOp('chooseWay:monk@7@teamUp');clickOp('chooseWay:monk@8@tryTown');
+ clickOp('chooseWay:monk@8@resolveTown');
+ assert.equal(sim.by('field').dataset.event,'');
+ assert.match(body(),/町の世話頭/);
+ sleep();sim.by('atlas').onclick();assert.match(body(),/源太の推薦/);
+ const final=boot(sim.getRaw());
+ assert.deepEqual(JSON.parse(final.getRaw()),JSON.parse(sim.getRaw()));
  // Another window has saved this version. Neither key may be overwritten.
- migration.data.set(keyV4,'newer record');
+ migration.data.set(keyV5,'newer record');
  migration.window.fire('keydown',{key:'ArrowLeft'});
  for(let i=0;i<3;i++){
   const [[id,fn]]=migration.frames;migration.frames.delete(id);

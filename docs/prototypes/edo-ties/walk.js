@@ -16,10 +16,10 @@
  let visitPath='',customer='';
  let lastTransform='',camX=0,camY=0,width=0,height=0,scale=1,shown='',noticeTimer,dirty=false;
  // Import once. The previous game must never overwrite or reinterpret this version's log.
- const storage='oh-edo-walk-4',legacy=['oh-edo-walk-3','oh-edo-walk-2','oh-edo-walk-1'];
+ const storage='oh-edo-walk-5',legacy=['oh-edo-walk-4','oh-edo-walk-3','oh-edo-walk-2','oh-edo-walk-1'];
  try{
   baseline=localStorage.getItem(storage);
-  const saved=JSON.parse(baseline??localStorage.getItem(legacy[0])??localStorage.getItem(legacy[1])??localStorage.getItem(legacy[2]));
+  const saved=JSON.parse(baseline??localStorage.getItem(legacy[0])??localStorage.getItem(legacy[1])??localStorage.getItem(legacy[2])??localStorage.getItem(legacy[3]));
   if(saved){
    game=Meet.resume(saved.state);
    if(saved.pos&&Number.isFinite(saved.pos.x)&&Number.isFinite(saved.pos.y)&&Roads.inside(saved.pos))player={x:saved.pos.x,y:saved.pos.y};
@@ -89,6 +89,10 @@
    el.className='venture-sign v-'+v.key+(v.legacy?' seal-'+v.legacy:'');
    el.setAttribute('aria-hidden','true');name.textContent=v.name;
    el.append(name,document.createElement('i'));
+   if(v.turn){
+    const mark=document.createElement('strong');mark.className='crest '+v.turn;
+    mark.textContent=v.turn==='together'?'結':'競';el.append(mark);
+   }
    xy(el,v);world.append(el);
   }
   const school=Meet.ways.profile(game).school;
@@ -166,6 +170,9 @@
   if(!reduced&&oldCoins<game.coin)$('coins').animate(
    [{color:'#ffe2a0',scale:1.4},{color:'#fff9e7',scale:1}],{duration:610,easing:'ease-out'});
   field.classList.toggle('dusk',Meet.evening(game));
+  const events=Object.values(Meet.ways.profile(game).runs).filter(r=>r.steps[0]==='crossroads');
+  const event=events.at(-1);
+  field.dataset.event=event?['rain','festival','market'][event.lot]:'';
   $('tomorrow').hidden=!Meet.evening(game);
   line.hidden=!task;
   if(task){
@@ -428,7 +435,7 @@
   shown='';camera(1);stage.focus({preventScroll:true});
  }
  function say(id,text,buttons='',title=''){
-  const name=label(id),role=people[id]?.job||spots[id].where;
+  const name=label(id),role=Meet.ways.companion(game,id).split('　')[0]||people[id]?.job||spots[id].where;
   display('talk',title||name+'<small>'+role+'</small>','<div class="say">'+face(id,'avatar')+'<p>'+text+'</p></div>'+buttons,true);
  }
  const pairNames=j=>people[j.from].name+'と'+people[j.to].name;
@@ -445,6 +452,7 @@
   const first=!game.met.includes(id);
   const r=Meet.speak(game,id);
   if(!r)return;
+  if(route.startsWith('pupil-')){ways.referral(route.slice(6),true);return}
   if(route.startsWith('ref-')){ways.referral(route.slice(4));return}
   if(route.startsWith('way-')){draw();ways.show(route.slice(4),id);return}
   if(route==='emaki'&&book.target()===id){draw();book.arrive(id);return}
@@ -502,7 +510,7 @@
    paintPlayer(false);
   }
   closeBox();draw();chime();
-  const returning=ways.ventures().find(v=>v.mode==='return');
+  const returning=ways.ventures().find(v=>v.mode==='return'||v.action==='crossroads');
   if(returning){
    toast(label(returning.at)+'「'+returning.title+'の件で、ちょいといいかい？」',4200);
   }else if(j){
@@ -642,7 +650,7 @@
   }).join('');
   const built=Object.values(Meet.ways.profile(game).ventures);
   const connections=built.length?'<h2>町に残した仕事</h2><div class="venture-list">'+built.map(v=>
-   '<div class="venture-note"><strong>'+v.name+'</strong>'+(v.friend?'　'+label(v.friend)+'の紹介':'')+(v.legacy==='cash'?'・稼ぎ＋2文':v.legacy==='give'?'・人助け＋2文':'')+'<div class="chain">'+btn('go:'+v.host,face(v.host)+label(v.host))+btn('go:'+v.partner,face(v.partner)+label(v.partner))+'</div></div>').join('')+'</div>':'';
+   '<div class="venture-note"><strong>'+v.name+'</strong>'+(v.friend?'　'+label(v.friend)+'の紹介':'')+(v.legacy==='cash'?'・稼ぎ＋2文':v.legacy==='give'?'・人助け＋2文':'')+'<div class="chain">'+btn('go:'+v.host,face(v.host)+label(v.host))+btn('go:'+v.partner,face(v.partner)+label(v.partner))+(v.pupil?btn('go:'+v.pupil,face(v.pupil)+label(v.pupil),v.turn==='together'?'共同':v.turn==='apart'?'独立':v.bond==='shareRoof'?'相棒':'好敵手'):'')+'</div></div>').join('')+'</div>':'';
   return header+shopSummary()+connections+(game.met.length?list:'<p>気になる人に声をかけよう。</p>')+current+log;
  }
  function panel(id){

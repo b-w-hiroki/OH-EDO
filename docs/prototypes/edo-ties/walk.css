@@ -459,3 +459,15 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
 .role-art:is(.rpic4,.rpic5,.rpic6,.rpic7){background-image:url(art/sabaki.webp)}
 .venture-sign:is(.seal-cash,.seal-give)>b::after{content:"";position:absolute;right:-10px;top:-9px;width:17px;height:17px;border:2px solid #fff1be;border-radius:50%;box-shadow:0 1px 3px #3a1a0f99;background:radial-gradient(circle,#fff4ba 16%,#bc7b21 18% 48%,#ffe191 50% 65%,#935421 67%)}
 .venture-sign.seal-give>b::after{background:radial-gradient(circle at 34% 50%,transparent 20%,#ffedc2 22% 29%,transparent 31%),radial-gradient(circle at 66% 50%,transparent 20%,#ffedc2 22% 29%,transparent 31%),#a63525}
+/* The event is visible during the walk, even with the conversation folded away. */
+#field[data-event=rain] #shade{background:linear-gradient(#1532534d,#437e9820)}
+#field[data-event=rain] #petals i{background:linear-gradient(transparent,#e5f9ff);border-radius:0;width:1px;height:30px;animation:shower 1.05s linear infinite;animation-duration:1.05s!important;box-shadow:64px 45px #ceebff88,-61px 115px #c8e8fa77,16px 209px #d7f1ff88}
+@keyframes shower{to{transform:translate(-75px,110vh) rotate(6deg)}}
+#field[data-event=festival] .light{opacity:1}
+#field[data-event=festival] #shade{background:linear-gradient(#31134345,#fe8d2920)}
+#field[data-event=festival] #petals i{background:#ffda82;box-shadow:0 0 6px #ff9c2e;filter:none}
+#field[data-event=market] #shade{background:linear-gradient(135deg,#ffcc6836,transparent 60%)}
+#field[data-event=market] #petals i{background:#ffe3a9}
+.venture-sign .crest{position:absolute;top:calc(100% - 20px);left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;border:1px solid #ffedb4;background:#184336;color:#fff1bc;font:900 14px/18px var(--serif);text-align:center}
+.venture-sign .crest.apart{background:#873625}
+@media(prefers-reduced-motion:reduce){#field[data-event=rain] #petals i{animation:none}}
