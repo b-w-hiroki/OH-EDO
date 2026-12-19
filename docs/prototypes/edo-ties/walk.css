@@ -231,3 +231,120 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
  .dumpling{width:30px;height:28px}
 }
 @media(prefers-reduced-motion:reduce){#world .ripple,.resident .sprite,.resident .call.new,.resident .call.aim,.fresh{animation:none}#world .light,#town{transition:none}}
+
+/* The prints, a bolt of cloth and the actual street plan all come back as keepsakes. */
+.woodcut{display:block;flex:none;width:100%;aspect-ratio:3/2;border-radius:5px;background:url(art/michi.webp) 0 0/200% 200% no-repeat}
+.woodcut.child{background-position:100% 0}
+.woodcut.survey{background-position:0 100%}
+.woodcut.kinu{background-position:100% 100%}
+.picture{position:relative;display:grid;place-items:center}
+.picture>.woodcut{max-width:min(100%,48vh);border-radius:8px;box-shadow:0 2px 3px #170c0022}
+.picture>b{position:absolute;bottom:8px;padding:4px 15px;background:var(--cream);color:#702913;font:800 18px/1.4 var(--serif);border:1px solid #a47b47;border-radius:4px}
+#body :is(.path-link,.entry){padding:6px;justify-content:flex-start;color:#782c18;background:#ffefcd;border-color:#cc9f60}
+#body .path-link .woodcut{width:47px}
+#body .entry{padding:7px;gap:12px;font:800 18px/1.4 var(--serif);background:#fffdf6;color:var(--ink)}
+#body .entry .woodcut{width:clamp(66px,20vw,112px)}
+#body .entry small{margin-top:4px;font:600 13px/1.5 system-ui}
+#body .entry.sealed span{background:#a43020;line-height:1;border:2px double white;outline:2px solid #a43020;color:white;rotate:-6deg;padding:3px;margin-right:4px}
+.imprint{padding:4px 6px 4px 11px;border-left:4px solid var(--red)}
+.imprint b{color:#803620;font:800 17px/1.5 var(--serif)}
+.imprint p{font-size:15px;margin-top:3px}
+.fabric{height:44px;display:grid;grid-template-columns:repeat(6,1fr);border-radius:4px;overflow:hidden;background-color:#164659;box-shadow:0 2px 3px #4d2c113b}
+.fabric i{border-right:1.5px dashed #eed6b3;background:radial-gradient(circle at 50% 100%,transparent 3px,#fce8c2 3px 4px,transparent 4px 7px,#fce8c2 7px 8px,transparent 8px 11px,#fce8c2 11px 12px,transparent 12px) 0 0/24px 12px}
+.fabric .empty{background:#e9d7b9;border-color:#bd9767}
+.fabric i:last-child{border:0}
+#body .cut{font-size:15px;padding:8px 10px}
+#body .cut span{font-size:13px}
+.prints,.directions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#body .prints button{display:block;text-align:center;padding:5px 5px 10px}
+#body .prints button b{display:block;margin-top:6px;font:800 18px var(--serif)}
+#body .prints button small{font-size:14px}
+.directions{grid-template-columns:repeat(4,1fr)}
+#body .directions button{justify-content:center;background-color:#19615e;color:white}
+.survey-map{position:relative;aspect-ratio:3/2;background:var(--street) center/cover;border-radius:6px;overflow:hidden;width:min(100%,50vh);margin:auto;box-shadow:0 2px 3px #33150840}
+.trace{position:absolute;width:100%;height:100%;left:0;top:0;pointer-events:none}
+.survey-map .inset{position:absolute;top:5%;right:4%;width:33%;rotate:5deg;outline:3px solid var(--cream);box-shadow:0 2px 6px #150800}
+.shop-print{position:absolute;width:70px;pointer-events:none;transform:translate(-50%,-55%);border:3px solid #fff4d2;box-shadow:0 0 0 4px #62351a,0 4px 6px #250d02}
+.shop-print .woodcut{border-radius:0}
+.resident .call.career{background:#803b21;border-color:#ffe7a4;color:white}
+.resident.survey-pin{--size:53px}
+.survey-pin i{position:absolute;inset:0 auto auto 5px;font:900 20px/37px var(--serif);background:#aa3620;color:#fff9e3;border:3px solid #fff0b0;border-radius:50%;width:43px;box-shadow:0 0 0 2px #693218}
+.survey-pin i:before{content:"";position:absolute;top:100%;width:6px;height:14px;background:#692d14;left:15px}
+@media(max-width:360px){
+ #body .entry{gap:7px;font-size:16px}
+ #body .entry small{font-size:12px}
+ #body .cut{font-size:14px;padding-inline:7px}
+ #body .cut span{font-size:12px}
+ #body .path-link{font-size:14px}
+}
+@media(max-height:500px){
+ .picture>.woodcut{max-width:32vh}
+ .survey-map{width:min(100%,48vh)}
+ .fabric{height:23px}
+ #body .cut{min-height:41px}
+}
+@media(max-height:420px) and (min-width:580px){
+ #body .entry .woodcut{width:63px}
+ #body .entry{padding:3px 8px;font-size:16px}
+ #body .entry small{margin-top:1px}
+ #body .survey-map{width:min(100%,37vh)}
+}
+.woodcut:is(.study,.harvest,.share,.store){background-image:url(art/imobatake.webp)}
+.woodcut.harvest{background-position:100% 0}
+.woodcut.share{background-position:0 100%}
+.woodcut.store{background-position:100% 100%}
+.potatoes{display:flex;align-items:center;justify-content:center;gap:4px;height:53px;margin:4px 0;border-radius:6px;background:#f2dfb9}
+.potatoes i{display:block;rotate:21deg;width:13%;max-width:22px;height:40px;border-radius:46% 66% 49% 45%;background:radial-gradient(ellipse at 35% 30%,#d75e63,#973449 60%,#66223c);box-shadow:1px 2px 1px #5e1b2155}
+.potatoes .tiny{height:24px;width:9%;max-width:13px}
+#body .prints.harvest button{padding-block:3px 7px}
+@media(max-height:450px){.potatoes{height:45px}.prints.harvest{gap:5px}}
+
+/* 人生絵巻　四季の絵と町に残った四場面 */
+.scroll-art{position:relative;aspect-ratio:3/2;background:url(art/emaki.webp) var(--x,0%) var(--y,0%)/200% 200% no-repeat;overflow:hidden}
+.scroll-art.inheritance{background-image:url(art/nokoru.webp)}
+.quadrant1,.quadrant3{--x:100%}
+.quadrant2,.quadrant3{--y:100%}
+#body .scroll-link{padding:5px 12px 5px 5px;justify-content:flex-start;gap:12px;font:800 17px/1.35 var(--serif);border-color:#c0924a;background:#fff4d9}
+.scroll-link .vignette{width:65px;border-radius:5px;flex-shrink:0}
+.resident .call.story{background:#ffe6ab;color:#9e231c;border-color:#9e231c}
+.resident.message{--size:68px;display:grid;align-items:end;justify-items:center}
+.message .vignette,.message .envelope{width:100%;border:3px solid #ffedbd;box-shadow:0 0 0 2px #643a22,0 4px 9px #24170790;transform:rotate(-7deg) translateY(-9px);pointer-events:none}
+.message .envelope{aspect-ratio:1.6;background:linear-gradient(90deg,transparent 46%,#af2217 46% 52%,transparent 52%),linear-gradient(transparent 46%,#af2217 46% 54%,transparent 54%),#fffbdd}
+.message .envelope:after{content:"";position:absolute;inset:27% 36%;border-radius:50%;background:#bc3427;box-shadow:0 0 0 2px #e3b261}
+#box.scroll{width:min(520px,94vw);border-radius:15px;overflow-y:auto}
+#box.scroll #body{padding:0;gap:0}
+#box.scroll #bar{background:#192f3b;z-index:2}
+.scroll h1{margin-inline:auto;letter-spacing:.14em}
+.scroll h1 small{letter-spacing:.08em}
+.leaf{position:relative;align-self:center}
+.inscription{position:absolute;inset:auto 0 0;padding:14% 5% 4%;color:white;letter-spacing:.08em;background:linear-gradient(transparent,#0b192be0);font:700 clamp(22px,5vw,30px)/1.3 var(--serif);text-shadow:0 1px 2px #0a0b13;display:flex;gap:12px;align-items:center}
+.inscription b{font:700 15px/1.3 var(--serif);background:#a73823;color:#fff8dc;border:1px solid #ffdfac;outline:2px solid #a73823;letter-spacing:.04em;border-radius:3px;padding:3px 6px;rotate:-3deg}
+.prose{display:grid;padding:16px;gap:9px;background:linear-gradient(156deg,#ffefca77,transparent 33%)}
+.prose>p{font:600 17px/1.75 var(--serif);letter-spacing:.025em;line-break:strict;margin-bottom:4px}
+.prose .scroll-note,.prose .dedication{font:500 13px/1.5 system-ui;color:#72512d;margin-bottom:0}
+#body .inscribe{border-color:#c89b61;justify-content:flex-start;min-height:49px;padding:6px 12px;font:700 17px/1.45 var(--serif)}
+#body .inscribe:after{content:"›";margin-left:auto;font:20px/1 system-ui;color:#983422}
+#body .inscribe span{margin-inline:auto -5px}
+#body .inscribe:has(span):after{margin-left:4px}
+#body .previous{min-height:44px;justify-content:center;padding:4px 8px;background:transparent;border:0;box-shadow:none;color:#754d25;font:600 14px/1.5 system-ui}
+.scroll-art i{position:absolute;top:-12%;background:#ffdbdb;width:6px;height:10px;border-radius:80% 0 80% 0;animation:drift 6s linear infinite}
+.scroll-art.quadrant1 i{background:#fff591;box-shadow:0 0 6px #ffba2e;animation:ember 3.8s ease-out infinite}
+.scroll-art.quadrant2 i{width:1px;height:22px;border-radius:0;background:#f5faffab;animation:rainfall 1.1s linear infinite}
+.scroll-art.quadrant3 i,.scroll-art.quadrant1 i{border-radius:50%;width:5px;height:5px}
+.scroll-art.quadrant3 i{background:white;animation-duration:9s}
+@keyframes drift{50%{transform:translate(-16px,15px) rotate(160deg)}to{top:105%;transform:translate(-34px,5px) rotate(390deg)}}
+@keyframes ember{from{top:96%;opacity:0}30%{opacity:.95}to{top:8%;opacity:0;transform:translateX(32px)}}
+@keyframes rainfall{to{top:105%;transform:translateX(-5px)}}
+@media(max-width:360px),(max-height:600px){
+ .prose{gap:6px;padding:10px 12px}
+ .prose>p,#body .inscribe{font-size:15px;line-height:1.55}
+ #body .inscribe{min-height:44px;padding:4px 9px}
+ .scroll-link .vignette{width:52px}
+}
+@media(max-height:540px) and (min-width:580px){
+ #box.scroll{width:min(95vw,940px)}
+ #box.scroll #body{grid-template-columns:48% 52%;align-items:start}
+ .scroll .leaf{position:sticky;top:52px;align-self:start}
+ .inscription{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){.scroll-art i{display:none;animation:none}}
