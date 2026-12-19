@@ -348,3 +348,74 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
  .inscription{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){.scroll-art i{display:none;animation:none}}
+
+/* Eight careers. Both illustrations are divided into four 3:2 scenes. */
+.role-art{display:block;aspect-ratio:3/2;background:url(art/nariwai.webp) var(--rx,0%) var(--ry,0%)/200% 200% no-repeat;flex:none}
+.role-art:is(.rpic4,.rpic5,.rpic6,.rpic7){background-image:url(art/sabaki.webp)}
+.role-art:is(.rpic1,.rpic3,.rpic5,.rpic7){--rx:100%}
+.role-art:is(.rpic2,.rpic3,.rpic6,.rpic7){--ry:100%}
+#box[data-view=ways]{width:min(94vw,580px)}
+.role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#body button.role-tile{position:relative;isolation:isolate;display:block;overflow:hidden;color:#fff;padding:0;border:1px solid #ae824b;background:#142633}
+.role-tile .role-art{width:100%;transition:transform .25s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.role-tile:hover .role-art{transform:scale(1.07)}}
+.role-tile strong,.role-scene b{position:absolute;inset:auto 0 0;display:block;line-height:1.1;background:linear-gradient(transparent,#071626ad 44%,#081828f0);padding:18% 9px 7px;font:800 clamp(16px,4.8vw,21px)/1.28 var(--serif);color:white;letter-spacing:.06em;text-shadow:0 2px 3px #041322}
+#body .role-tile strong small{color:#ffebbe;letter-spacing:.02em;font:600 clamp(11px,3vw,13px)/1.4 system-ui}
+.role-tile em{position:absolute;right:7px;top:7px;border:1px solid #fff0c4;background:#a93221;padding:1px 5px;font:800 15px var(--serif);outline:2px solid #a93221;rotate:5deg}
+#body button.role-link{padding:4px 10px 4px 5px;justify-content:flex-start;background:#fff6df;border-color:#cfaa6b;gap:10px}
+.role-link .role-art{width:60px;border-radius:5px}
+#body .role-link b{font:700 16px/1.38 var(--serif)}
+#body button.crafts{min-height:44px;font-size:15px}
+.role-scene{position:relative;overflow:hidden;border-radius:9px;width:100%;align-self:start}
+.role-scene .role-art{width:100%}
+.role-scene b{padding:13% 14px 10px;font-size:clamp(18px,5vw,24px)}
+#box:is([data-view=way],[data-view=wayDone]) #body:has(.way-play){padding:0;gap:0}
+#box #body:has(.way-play) .role-scene{border-radius:0}
+.way-play,.way-options{display:grid;gap:8px}
+.way-play{padding:14px;align-content:start}
+.way-play>p,#box[data-view=dossier] #body>p{font:650 17px/1.6 var(--serif);overflow-wrap:anywhere;line-break:strict}
+#body .way-choice{display:block;text-align:center;border-color:#c39a5a;font:750 17px/1.36 var(--serif);padding:8px}
+#body .way-choice span{display:block;font:600 13px/1.5 system-ui;white-space:normal}
+.way-options.inline{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#body .inline .way-choice{padding-inline:3px}
+#body .way-choice:active{background:#ffe4ac}
+.way-reward,.way-play .retry{color:#9c381e}
+.way-reward{font:800 17px/1.5 var(--serif)}
+.proof-strip,.way-clues{display:flex;justify-content:center;gap:8px}
+.proof-strip>b,.way-clues>div{flex:1;background:#f1e8d2;color:#735536;border:1px dashed #afa27f;text-align:center;border-radius:6px;padding:5px;font-size:14px}
+.proof-strip .found,.way-clues>div{background:#fff8e9;color:#28655a;border:2px solid #608e79}
+.way-clues b{display:block;font:800 18px/1.5 var(--serif)}
+.way-houses>div,.way-seal{display:flex;align-items:center;gap:9px;padding:5px 12px;background:#f4ead2;border-bottom:1px solid #d7bb87}
+.way-houses i{width:20px;height:20px;background:#b24e27;clip-path:polygon(50% 0%,100% 36%,90% 36%,90% 100%,60% 100%,60% 61%,40% 61%,40% 100%,10% 100%,10% 36%,0% 36%)}
+.way-houses span{margin-left:auto}
+.way-seal{justify-content:center;background:#fff0ca;color:#8c351c;font:700 17px var(--serif)}
+.way-seal b{border:2px solid #b33d28;outline:1px solid #b33d28;outline-offset:2px;border-radius:50%;padding:0 5px;line-height:30px;rotate:-8deg}
+.dojo-board{position:absolute;z-index:460;pointer-events:none;writing-mode:vertical-rl;letter-spacing:.1em;padding:7px 2px;font:900 19px var(--serif);border:3px double #5a3111;border-radius:3px;color:#4b2213;background:#e6b56d;box-shadow:0 3px 5px #20191588;rotate:2deg}
+@media(min-width:560px){
+ #box[data-view=ways]{width:min(94vw,850px)}
+ .role-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:360px),(max-height:690px){
+ .role-grid{gap:5px}
+ #box[data-view=ways] #body{gap:6px;padding:8px}
+ #body .role-tile strong{padding:21% 5px 4px}
+ .way-play{padding:10px 12px;gap:6px}
+ .way-play>p,#box[data-view=dossier] #body>p,#body .way-choice{font-size:15px;line-height:1.42}
+ #body .way-choice{min-height:44px;padding:5px 8px}
+ #body .role-link{gap:6px}
+ #body .role-link b{font-size:15px}
+ .role-link .role-art{width:48px}
+}
+@media(max-height:540px) and (min-width:570px){
+ #box:has(.way-play),#box[data-view=dossier]{width:min(94vw,850px)}
+ #box #body:has(.way-play),#box[data-view=dossier] #body{grid-template-columns:45% 1fr;align-items:start}
+ #box .role-scene{position:sticky;top:52px}
+ #box[data-view=dossier] .role-scene{grid-row:1/10}
+ #box .role-tile strong{padding-top:8%}
+}
+@media(max-height:450px) and (min-width:560px){
+ #box[data-view=ways]{width:min(94vw,178dvh)}
+ #box[data-view=ways] #body{gap:5px;padding:6px 8px}
+ #body .role-tile strong{font-size:16px;line-height:1.05}
+ #body .role-tile strong small{font-size:12px}
+}
