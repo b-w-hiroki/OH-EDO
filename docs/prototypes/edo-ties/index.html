@@ -1,96 +1,23 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OH！EDO！　縁の行方｜成り上がりの設計帖 0.2</title><style>
-:root{--paper:#fffdf5;--line:#dccdaf;--ink:#153343;--muted:#625b4e;--red:#a13721;--warm:#f5eddc;--teal:#1d6056;--serif:"Hiragino Mincho ProN","Yu Mincho",serif}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#f5efdf;color:var(--ink);font:16px/1.76 system-ui,"Yu Gothic","Hiragino Sans",sans-serif;overflow-wrap:anywhere}
-header{background:linear-gradient(90deg,#0b2b3bf7 0%,#102f40e0 34%,#0f283743 71%,#14364911),url(../../../public/assets/edo/backgrounds/well.webp) center 51%/cover;color:#fffaf1;border-bottom:4px solid #ab432a}
-.wrap{width:min(1080px,94%);margin:auto}
-header .wrap{padding:26px 8px 32px}
-h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4,.serif{font-family:var(--serif);line-height:1.47}
-h1{font-size:clamp(34px,5vw,52px);letter-spacing:.08em;margin:2px 0}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:21px}
-header p{font-weight:500;text-shadow:0 1px 4px #122f3d}
-.seal{font-size:15px;display:inline-block;border:1px solid #f3ddbd;background:#a53621;color:#fff7e9;font-weight:bold;padding:0 6px;border-radius:3px;letter-spacing:.05em;margin-right:9px}
-nav{background:#fffaf0;border-bottom:1px solid var(--line)}
-nav .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
-button,select{font:inherit;line-height:1.55;color:inherit;background:#fffdf7;cursor:pointer;min-height:46px;max-width:100%;border:1px solid #cdbd9f;border-radius:6px;padding:8px 14px}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #428a83;outline-offset:2px}
-button:hover:not(:disabled){border-color:var(--red);background:#fff6e6}
-nav button{border:none;border-bottom:3px solid transparent;padding:12px 4px;background:none;font-weight:650;border-radius:0}
-nav button[aria-current=true]{border-color:var(--red);background:#fcf0de;color:var(--red)}
-main{padding:22px 0 30px}.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
-.caption{color:var(--red);font-weight:700;font-size:14px;letter-spacing:.065em}
-.small,small{font-size:14px;color:var(--muted);line-height:1.65}
-.card,article{padding:25px;background:var(--paper);border:1px solid var(--line);border-radius:9px;min-width:0;box-shadow:0 4px 8px #492b0d06}
-.spread{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);align-items:start;gap:18px}
-#play,#story,#compare,#notes{scroll-margin-top:10px}
-.spread>.card{border-top:4px solid var(--ink)}
-.pills,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pills{margin:12px 0}.pills button,.mini{padding:7px 10px;font-size:14px}
-button[aria-pressed=true],.main,.main:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:#fff}
-button[aria-pressed=true]:hover:not(:disabled){background:#254d58}
-.row{justify-content:space-between}.amount{color:var(--teal);font-weight:700;white-space:nowrap}
-.progress{display:flex;gap:5px;margin:9px 0 20px}
-.progress i{flex:1;height:4px;background:#e7deca;border-radius:3px}
-.progress i.done{background:var(--teal)}.progress i.current{background:#c54f2a}
-.shout{font-size:17px;margin:9px 0 14px;line-height:1.75}
-.voice,.why{margin:14px 0;padding:13px 15px;background:#f4ecdc;border-left:3px solid var(--red);border-radius:4px}
-.voice{display:flex;gap:13px;align-items:center}
-.voice p{font-family:var(--serif);font-size:17px;line-height:1.7;font-weight:bold}
-.face{background:#ebddc5;width:65px;height:65px;object-fit:contain;flex-shrink:0;border-radius:50%;border:1px solid #d2bfa3}
-.why{background:#eaf1e9;border-color:var(--teal);font-size:15px}
-.opt{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:15px}
-.opt button{text-align:left;display:flex;align-items:center;gap:14px;background:#fffdf8;border-color:#cbbfa4;padding:14px 16px}
-.opt button::after{content:'›';font-size:24px;color:var(--red);margin-left:auto}
-.opt .face{height:50px;width:50px}.opt strong{display:block;font-size:17px}.opt small{display:block;margin-top:4px}.opt .flag{color:var(--red);display:block;font-size:13px;font-weight:700}
-.opt button:hover:not(:disabled){background:#fbf1df;border-color:var(--red)}
-.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);margin:18px 0 0;padding-top:14px}
-.area{padding:14px 0;border-bottom:1px solid var(--line)}
-.area:last-child{border:0;padding-bottom:0}.area p{margin-top:5px}
-.log{list-style:none;margin:0;padding:0;font-size:15px}
-.log li{padding:11px 0 10px 18px;border-bottom:1px dashed #daceb8;position:relative}
-.log li:before{content:'';position:absolute;left:0;top:20px;width:8px;height:8px;background:#b14b34;border-radius:50%}
-.log li:last-child{border-bottom:0}.log li small{display:block}
-.log b{color:var(--teal)}.red{color:var(--red)}.action{font-size:14px;font-weight:bold;color:var(--teal)}
-.stat{border-top:1px solid var(--line);margin-top:12px;padding:10px 0 0}.stat b{display:block;font-size:14px;color:var(--teal)}
-.underline{display:inline-block;border-bottom:2px solid var(--red);padding-bottom:2px}
-details{margin-top:15px}summary{cursor:pointer;min-height:44px;font-weight:bold;color:var(--teal);padding:6px 0}
-#evidence{margin:14px 0}.compact{margin-top:14px}
-#compare .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:15px 0}
-.snap h3{color:var(--red);font-size:23px}.snap b{font-size:14px}
-.snap .outcome{font-size:19px;font-family:var(--serif);font-weight:700;margin-top:10px}
-article{max-width:890px;margin:auto;padding:clamp(22px,4vw,52px)}
-article h2{margin:36px 0 18px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
-article h3{color:var(--red);margin:22px 0 10px}article p,article ul,article ol{margin:12px 0}
-article li{margin:8px 0}ul,ol{padding-left:1.4em}
-a{color:#145952;text-underline-offset:3px}blockquote{margin:14px 0;border-left:3px solid var(--red);background:var(--warm);padding:7px 14px}
-table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px}td,th{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{background:var(--ink);color:white}td:first-child{font-weight:bold;min-width:6em}tr:nth-child(even){background:#f5efdf}
-code{background:#eee5d2;font-size:.94em}footer{text-align:center;font-size:13px;color:var(--muted);margin:6px auto 32px;padding:0 14px}
-@media(max-width:800px){
- header .wrap{padding:15px 5px 18px}header p{font-size:14px}header{background-position:60% 45%}header h1{font-size:32px}nav button{font-size:15px}main{padding-top:12px}
- .spread{grid-template-columns:minmax(0,1fr);gap:12px}.intro{display:block}.intro .small{margin-top:4px}
- .card,article{padding:16px}.pills{gap:6px}.pills button{padding:7px 9px;font-size:14px}.voice{gap:10px;padding:10px 12px;align-items:flex-start}
- .face{width:46px;height:46px}.voice p,.shout{font-size:16px}.opt button{gap:10px;padding:12px}.opt strong{font-size:16px}.opt .face{width:43px;height:43px}.progress{margin-bottom:14px}
- #compare .duo{grid-template-columns:minmax(0,1fr)}.why{padding:11px 12px}
- table,tbody,tr,td{display:block}thead{display:none}td{padding:6px 10px;border:0}td:before{content:attr(data-th);display:block;color:var(--muted);font-size:14px}td:first-child{background:#ecdfc8}td:first-child:before{display:none}tr{margin:14px 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}
-}
-@media(max-width:360px){.card{padding:13px}.opt button{padding:10px;gap:8px}.opt .face{width:36px;height:36px}.seal{font-size:13px}.mini{padding:7px 8px}}
-</style></head>
+<title>OH！EDO！｜縁の行方</title>
+<link rel="stylesheet" href="stage.css"></head>
 <body>
-<header><div class="wrap"><div class="small" style="color:inherit"><span class="seal">OH！EDO！</span>成り上がりの設計帖　第二稿</div><h1>縁の行方</h1><p>水を運んだあの日を、誰が覚えているだろう。</p></div></header>
-<nav aria-label="章"><div class="wrap" id="tabs"><button data-tab="play" aria-current="true">町で試す</button><button data-tab="compare">人生を比べる</button><button data-tab="notes">設計ノート</button></div></nav>
+<header id="tabs"><div class="wrap">
+<h1><span class="seal">OH!<br>EDO</span>縁の行方</h1>
+<nav aria-label="章"><button data-tab="play" aria-current="true">町で遊ぶ</button><button data-tab="compare">人生を比べる</button><button data-tab="notes">設計帖</button></nav>
+</div></header>
 <main class="wrap">
 <noscript>
 <style>nav,#play,#compare{display:none!important}#notes[hidden]{display:block!important}</style>
 <p class="why">選択を試す場合は、JavaScriptが使えるブラウザで開いてください。以下から設計と比較例を読めます。</p>
 </noscript>
 <section id="play">
-<div class="spread"><div class="card" id="story" tabindex="-1"></div>
-<aside><div class="card" id="book"></div><details class="card" id="trial"><summary>別の場面から試す</summary>
-<p class="small">見本を選ぶと、いまの歩みは入れ替わります。「人生を比べる」に残した記録は消えません。</p>
+<div id="story" tabindex="-1"></div>
+<aside><div class="card" id="book" hidden></div><details class="card" id="trial"><summary>別の場面から試す</summary>
+<p class="small">今の歩みが入れ替わります。残した記録は消えません。</p>
 <div class="opt" id="jump"></div>
-</details></aside></div></section>
+</details></aside></section>
 <section id="compare" hidden></section>
 <section id="notes" hidden><article><!-- notes:start -->
 <h2 style="margin-top:0">OH！EDO！　縁の行方</h2>
@@ -359,11 +286,12 @@ code{background:#eee5d2;font-size:.94em}footer{text-align:center;font-size:13px;
 <p><a href="https://github.com/b-w-hiroki/OH-EDO/tree/4c77265e3da0293c62cf228c75c86832204b619e">本編の参照点</a> と <a href="OH-EDO-core-v01.md">初稿の設計書</a> を引き継ぐ。今回の成果は独立した設計試作。1〜5日目、本編の総合ランク、10日目の既存三方針、実機保存、後半の横向き進行問題の修正は含まない。ブラウザを閉じると記録は消える。</p>
 <p>採用時は主行動の履歴に加えて、紹介元と先、目撃した行動、約束と履行手段、役目を頼んだ人、二人の合意日と初回成立日を別々に保存する。試作内の「6日目の紹介」などを本編の保存IDに流用せず、相手と仕事の組で識別する。二人の合意を先に記録し、翌朝に実際に一件が完了したときだけ町の変化を記録する。役目選択・引き継ぎ・日付更新で途中再開しても、手間賃や町の変化が二重に付かないようにする。</p>
 <!-- notes:end --></article></section>
-</main><footer>OH！EDO！　／　birdman studio　／　設計用 0.2<br>6〜13日目の試作。本編とデータを共有しません。記録はこの画面を閉じるまで。</footer>
+</main><footer>OH！EDO！　／　birdman studio　・　試作版</footer>
 <script src="rules.js"></script>
 <script src="after.js"></script>
 <script>
 const portraits = {
+  "player": "../../../public/assets/edo/characters/full/player.webp",
   "child": "../../../public/assets/edo/characters/renewed/portraits/child.webp",
   "landlord": "../../../public/assets/edo/characters/renewed/portraits/landlord.webp",
   "firechief": "../../../public/assets/edo/characters/renewed/portraits/firechief.webp",

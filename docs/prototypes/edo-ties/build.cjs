@@ -20,7 +20,9 @@ if (flags.includes('--refresh-notes')) {
   fs.writeFileSync(path.join(__dirname, 'index.html'), html);
 }
 
-const assets = /\.\.\/\.\.\/\.\.\/public\/assets\/edo\/[\w/-]+\.(webp|png)/g;
+// Resolve styles first so the illustrated scenes work in a file:// copy too.
+html = html.replace('<link rel="stylesheet" href="stage.css">', () => '<style>\n' + read('stage.css') + '</style>');
+const assets = /(?:art|\.\.\/\.\.\/\.\.\/public\/assets\/edo)\/[\w/-]+\.(webp|png)/g;
 html = html.replace(assets, (file, mime) => {
   const bytes = fs.readFileSync(path.join(__dirname, file));
   return 'data:image/' + mime + ';base64,' + bytes.toString('base64');
@@ -38,8 +40,8 @@ html = html.replace('</article>', () =>
 const blocks = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), match => match[1]);
 assert.equal(blocks.length, 4);
 new vm.Script(blocks.join('\n'));
-assert.equal(html.match(/data:image\//g)?.length, 6);
-assert.doesNotMatch(html, /<script[^>]* src=|\.\.\/public\/|chatgpt\.com\/library|libfile_|file:\/\//i);
+assert.equal(html.match(/data:image\//g)?.length, 14);
+assert.doesNotMatch(html, /<script[^>]* src=|\.\.\/public\/|<link rel="stylesheet"|url\(art\/|chatgpt\.com\/library|libfile_|file:\/\//i);
 assert.match(html, /一手だけ変える/);
 assert.match(html, /16,737/);
 
@@ -48,5 +50,5 @@ if (!flags.includes('--check')) {
   fs.writeFileSync(path.join(__dirname, output), html);
   console.log('Created', output, Buffer.byteLength(html), 'bytes');
 } else {
-  console.log('PASS standalone scripts, notes and six existing assets');
+  console.log('PASS standalone scripts, notes and 14 image assets');
 }

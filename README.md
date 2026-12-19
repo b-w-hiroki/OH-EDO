@@ -10,6 +10,8 @@
 
 ## 設計試作
 
+[江戸の一日](docs/prototypes/edo-ties/town.html) で「雨の三日間」を試せます。[設計案 0.3](docs/prototypes/edo-ties/OH-EDO-core-v03.md) は、生き方、町と季節、格・品位・位の違いを整理したものです。
+
 [「縁の行方」設計帖 0.2](docs/prototypes/edo-ties/README.md) では、6〜13日目の仕事と人の縁を七組の見本で比較できます。公開版とは独立した試作で、本編の進行やセーブには影響しません。
 
 ## 実装済み
