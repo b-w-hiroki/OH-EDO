@@ -45,7 +45,8 @@ const Meet=(()=>{
  job('express','shin','otaki','隣町の注文を取る','隣町からの大口だ。お滝に納め日を聞いてきてくれ。',9,'隣町にまで名が通ったのかい。','新六の便を毎朝使うよ。あんたには次の市を任せたいね。',['letter']);
  const michi=(typeof module==='undefined'?createMichi:require('./michi.js'))();
  const yatai=(typeof module==='undefined'?createYatai:require('./yatai.js'))(people,jobs,michi);
- const initial=()=>({day:1,coin:10,met:[],guest:null,active:null,history:[],market:[],michi:[]});
+ const emaki=(typeof module==='undefined'?createEmaki:require('./emaki.js'))(jobs,yatai,michi);
+ const initial=()=>({day:1,coin:10,met:[],guest:null,active:null,history:[],market:[],michi:[],emaki:[],volumes:[]});
  const evening=s=>s.history.at(-1)?.day===s.day;
  const known=(s,id)=>Object.hasOwn(people,id)&&(!['news','shin'].includes(id)||s.guest?.id===id||s.met.includes(id));
  // A pair that agreed yesterday meets at the customer's door today.
@@ -235,6 +236,7 @@ const Meet=(()=>{
   yatai.replay(s,raw.market);
   michi.replay(s,raw.michi);
   yatai.restoreTips(s);
+  emaki.replay(s,raw.emaki,raw.volumes);
   if(s.guest&&raw.guest.returning===true&&s.met.includes(s.guest.id)){
    s.guest.returning=true;s.guest.heard=raw.guest.heard===true;
   }
@@ -244,6 +246,6 @@ const Meet=(()=>{
   }
   return s;
  }
- return {people,spots,jobs,yatai,michi,invite,canInvite,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,resume};
+ return {people,spots,jobs,yatai,michi,emaki,invite,canInvite,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,resume};
 })();
 if(typeof module!=='undefined')module.exports=Meet;

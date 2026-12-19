@@ -3,7 +3,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "test": "node balance.cjs && node test-flow.cjs && node test-story.cjs && node test-town.cjs && node test-rain.cjs && node test-menu.cjs && node test-roads.cjs && node test-meet.cjs && node test-yatai.cjs && node test-michi.cjs && node test-privileges.cjs && node test-study.cjs && node build-walk.cjs --check && node build.cjs --check",
+    "test": "node balance.cjs && node test-flow.cjs && node test-story.cjs && node test-town.cjs && node test-rain.cjs && node test-menu.cjs && node test-roads.cjs && node test-meet.cjs && node test-yatai.cjs && node test-michi.cjs && node test-privileges.cjs && node test-study.cjs && node test-emaki.cjs && node test-volumes.cjs && node build-walk.cjs --check && node build.cjs --check",
     "build": "node build.cjs"
   }
 }
