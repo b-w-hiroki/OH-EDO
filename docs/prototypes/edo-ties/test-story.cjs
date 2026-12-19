@@ -4,7 +4,7 @@ const read=f=>fs.readFileSync(require('node:path').join(__dirname,f),'utf8');
 const ids=new Set(Array.from(read('index.html').matchAll(/\bid="([^"]+)"/g),x=>x[1]));
 const nodes=new Map();
 function by(id){
- if(!nodes.has(id)){assert(ids.has(id)||id==='hear');nodes.set(id,{innerHTML:'',hidden:false,focus(){},scrollIntoView(){}})}
+ if(!nodes.has(id)){assert(ids.has(id)||['hear','ties','solo'].includes(id));nodes.set(id,{innerHTML:'',hidden:false,focus(){},scrollIntoView(){}})}
  return nodes.get(id);
 }
 let click;
@@ -14,9 +14,11 @@ const faces={
 };
 const portraits={fishmonger:'1',landlord:'2',child:'3',newsman:'4',firechief:'5'};
 for(const id of Object.values(faces))portraits[id]=id;
-const ctx=vm.createContext({document:{getElementById:by,querySelectorAll(){return []},addEventListener(k,f){if(k==='click')click=f}},portraits});
+let panel='';
+const Menu={open(id){panel=id},close(){panel=''},dock(){}};
+const ctx=vm.createContext({Menu,document:{getElementById:by,querySelector(){return null},querySelectorAll(){return []},addEventListener(k,f){if(k==='click')click=f}},portraits});
 for(const f of ['rules.js','after.js','ui.js'])vm.runInContext(read(f),ctx);
-const api=vm.runInContext('({state:()=>({...s}),out:()=>N.scene(s),at:()=>stage(s),loadStory,jumps,samples,mem:()=>mem.length,render,act,command,switchTo:gotoTab,walk:fn=>fn(s),view,book,rewind,npc,sceneArt,snapshot})',ctx);
+const api=vm.runInContext('({state:()=>({...s}),out:()=>N.scene(s),at:()=>stage(s),loadStory,jumps,samples,mem:()=>mem.length,render,act,command,walk:fn=>fn(s),view,book,rewind,npc,sceneArt,snapshot})',ctx);
 for(const [name,id] of Object.entries(faces))assert.equal(api.npc(name),id,name);
 const ui=()=>by('story').innerHTML;
 function hit(dataset){const b={dataset,isConnected:true};click({target:{closest:()=>b}})}
@@ -63,6 +65,11 @@ api.loadStory({f:'calm'});choice('cleanup_street');choice('well_carry');
 for(const k of ['child','newsman','landlord','fishmonger','firechief']){
  cmd('hear-'+k);assert(by('hear').outerHTML.includes('立ち話'));check(by('hear').outerHTML)
 }
+cmd('show-solo');assert(by('ties').hidden&&!by('solo').hidden);
+const heard=by('hear').outerHTML;cmd('duo');cmd('home');assert.equal(by('hear').outerHTML,heard);
+assert(by('ties').hidden&&!by('solo').hidden);cmd('show-ties');
+assert(!by('ties').hidden&&by('solo').hidden);
+assert.match(by('tools').innerHTML,/data-pane="fortune"/);
 cmd('luck-spare');assert(ui().includes('data-value="chance"'));cmd('luck-calm');assert(!ui().includes('data-value="chance"'));
 choice('intro7');choice('watch_stoves');choice('yes');assert.equal(api.at(),'role');choice('watch');choice('2');assert.equal(api.out().balance,2);
 cmd('back');cmd('back');cmd('back');assert.equal(api.at(),'repair');choice('no');assert.equal(api.at(),'pick');
@@ -72,10 +79,14 @@ choice('repay');choice('meet');choice('agree');assert.equal(api.out().debt,false
 api.loadStory({f:'late'});cmd('trail');cmd('lane-nagaya');cmd('catch-nagaya');cmd('catch-nagaya');
 assert.equal(api.state().tracks.length,1);
 cmd('return');cmd('trail');cmd('hint');assert.match(ui(),/kitten point/);
-cmd('catch-well');cmd('lane-market');cmd('catch-market');assert.match(ui(),/源太の鈴が戻った/);
+cmd('catch-well');
+const partial=ui();assert.match(by('book').innerHTML,/井戸端 → 長屋|長屋 → 井戸端/);cmd('duo');assert.equal(panel,'compare');cmd('home');
+assert.equal(panel,'');assert.equal(ui(),partial);assert.equal(api.state().tracks.length,2);
+cmd('lane-market');cmd('catch-market');assert.match(ui(),/源太の鈴が戻った/);
 cmd('return');assert.equal(api.at(),'a');assert.equal(api.state().f,'late');assert.match(ui(),/10文/);
 choice('cleanup_street');assert.match(ui(),/昨日はありがと/);cmd('back');
 assert.equal(api.state().tracks.length,3);cmd('again');assert.equal(api.state().tracks,undefined);
+assert.doesNotMatch(ui(),/場面を選ぶ|縁の覚え書き|見本から試す|一手戻す|設計帖/);
 const counts={},artCounts={};
 // 台詞の有無とは独立に、登場人物と実際の結果から場面を照合する。
 function checkArt(t,k,output){

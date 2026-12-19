@@ -1,0 +1,60 @@
+/* Common controls for the two playable scenes. */
+body:has(#drawer[open]){overflow:hidden}
+body:not(.explained) .explanation{display:none!important}
+#opener,#drawer .bar button{
+ display:grid;place-content:center;width:44px;height:44px;padding:0;
+ border:0;background:transparent;color:#fff9e9;flex:none
+}
+#opener{
+ position:absolute;z-index:2;top:10px;right:10px;background:#102b3ff2;
+ border:1px solid #fff3d28c;border-radius:50%;box-shadow:0 1px 5px #102b3f55
+}
+#opener:before{content:"";width:18px;height:2px;background:currentColor;box-shadow:0 6px,0 -6px}
+#opener:hover,#drawer .bar button:hover{background:#245572}
+#opener:focus-visible,#drawer .bar button:focus-visible{outline:3px solid #ffd576;outline-offset:-4px}
+#drawer{
+ width:min(94vw,400px);max-width:none;max-height:90vh;max-height:92dvh;
+ margin:auto;position:fixed;inset:0;padding:0;border:0;border-radius:14px;
+ background:#fffaf0;color:var(--ink);box-shadow:0 12px 60px #00172670;
+ overflow:auto;overscroll-behavior:contain
+}
+#drawer.wide{width:min(97vw,1080px)}
+#drawer::backdrop{background:rgba(8,24,37,.62)}
+#drawer .bar{
+ display:flex;align-items:center;justify-content:space-between;position:sticky;
+ top:0;background:#132e42;color:#fff9e9;border-bottom:2px solid #c69a56;
+ gap:4px;padding:3px 6px;z-index:3
+}
+#panel-title{font:700 18px/1.4 var(--serif);letter-spacing:.04em;margin:0 auto 0 10px}
+#drawer .bar button{font:normal 28px/1 sans-serif;border-radius:50%}
+#drawer [data-page]{padding:16px}
+#menu,.menu-list{display:grid;gap:8px}
+#drawer #menu button,#menu label{
+ display:flex;align-items:center;gap:10px;justify-content:space-between;
+ width:100%;min-height:48px;text-align:left;padding:10px 14px;font-size:16px;
+ font-weight:650;border:1px solid var(--line);border-radius:7px;background:#fffdf7;cursor:pointer
+}
+#drawer #menu button:hover,#menu label:hover{background:#fff0cf}
+#drawer #menu button:not([data-exit]):after{
+ content:"";height:7px;width:7px;border-top:2px solid #ae442c;
+ border-right:2px solid #ae442c;transform:rotate(45deg);margin-right:4px
+}
+#menu input{accent-color:#146763;cursor:pointer;width:20px;height:20px;margin:0}
+#menu footer{font-size:12px;text-align:center;color:#725e45;margin:5px 0 0;padding:0}
+#drawer :is(details,h2,h3,button,summary,select){scroll-margin-top:62px}
+#drawer [data-wide] article{margin:auto;box-shadow:none}
+#drawer .game[data-wide]{box-shadow:none}
+#drawer [data-wide] table{table-layout:fixed}
+@media(max-width:700px){
+ #opener{top:8px;right:8px}
+ #drawer.wide [data-page]{padding:12px 8px}
+ #drawer.wide{width:100%;max-height:96dvh}
+}
+@media(min-width:701px){
+ main{display:grid;align-content:safe center;min-height:100vh;min-height:100svh}
+ #opener{top:14px;right:14px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #opener{top:5px;right:6px}
+ #drawer{max-height:96vh;max-height:96dvh}
+}

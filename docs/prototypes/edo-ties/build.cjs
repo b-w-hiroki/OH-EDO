@@ -21,14 +21,15 @@ if (flags.includes('--refresh-notes')) {
 }
 
 // Resolve styles first so the illustrated scenes work in a file:// copy too.
-html = html.replace('<link rel="stylesheet" href="stage.css">', () => '<style>\n' + read('stage.css') + '</style>');
+html = html.replace(/<link rel="stylesheet" href="(stage|menu)\.css">/g,
+  (_, name) => '<style>\n' + read(name + '.css') + '</style>');
 const assets = /(?:art|\.\.\/\.\.\/\.\.\/public\/assets\/edo)\/[\w/-]+\.(webp|png)/g;
 html = html.replace(assets, (file, mime) => {
   const bytes = fs.readFileSync(path.join(__dirname, file));
   return 'data:image/' + mime + ';base64,' + bytes.toString('base64');
 });
 
-const scripts = /<script src="(rules|after|ui)\.js"><\/script>/g;
+const scripts = /<script src="(rules|after|menu|ui)\.js"><\/script>/g;
 html = html.replace(scripts, (_, name) => '<script>\n' + read(name + '.js') + '</script>');
 // Keep the original design reference available even away from the checkout.
 const initialSpec = read('OH-EDO-core-v01.md')
@@ -38,7 +39,7 @@ html = html.replace('</article>', () =>
   '<details id="initial-spec"><summary>初稿の設計書（原文）</summary>' +
   '<pre style="white-space:pre-wrap">' + initialSpec + '</pre></details></article>');
 const blocks = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), match => match[1]);
-assert.equal(blocks.length, 4);
+assert.equal(blocks.length, 5);
 new vm.Script(blocks.join('\n'));
 assert.equal(html.match(/data:image\//g)?.length, 14);
 assert.doesNotMatch(html, /<script[^>]* src=|\.\.\/public\/|<link rel="stylesheet"|url\(art\/|chatgpt\.com\/library|libfile_|file:\/\//i);

@@ -92,7 +92,7 @@ const jumps=[
  ['同じ町に巡る三つの朝','8日目。船と刷り場の事情を切り替える。',{a:start.a,b:start.b,f:'late'}],
  ['お澄が戸を叩く朝','11日目。帳面を預かって、荷主に会う。',{...start,j:'keep',role:'care',pick:0}]
 ];
-let s={f:E.draw(Math.floor(Math.random()*10))},historyList=[],swatch=0,mem=[],hearing='',tab='play';
+let s={f:E.draw(Math.floor(Math.random()*10))},historyList=[],swatch=0,mem=[],hearing='';
 const days={a:6,b:7,c:8,j:9,repair:9,role:10,pick:10,x:11,y:12,z:13,end:13};
 function stage(t){
  for(const k of ['a','b','c','j'])if(t[k]===undefined)return k;
@@ -106,7 +106,11 @@ function line(title,str){return '<div class="stat"><b>'+title+'</b>'+str+'</div>
 function why(str){return '<div class="why">'+str+'</div>'}
 function voice(id,words,who){return '<div class="voice">'+portraitsOf(id)+'<div><div class="caption">'+(who||E.people[id])+'</div><p>「'+words+'」</p></div></div>'}
 function btn(field,v,name,note='',flag='',face=''){
- return '<button data-field="'+field+'" data-value="'+v+'">'+portraitsOf(face)+'<span>'+(flag?'<span class="flag">'+flag+'</span>':'')+'<strong>'+name+'</strong>'+(note?'<small>'+note+'</small>':'')+'</span></button>';
+ // Cost, unmet promises and losses stay visible before the player commits.
+ const extra=(field==='c'&&v.startsWith('market_'))||
+  (field==='z'&&(v==='teach'||v==='stay'))||
+  (field==='y'&&v==='bridge');
+ return '<button data-field="'+field+'" data-value="'+v+'">'+portraitsOf(face)+'<span>'+(flag?'<span class="flag">'+flag+'</span>':'')+'<strong>'+name+'</strong>'+(note?'<small'+(extra?' class="explanation"':'')+'>'+note+'</small>':'')+'</span></button>';
 }
 const opt=x=>'<div class="opt">'+x+'</div>';
 const button=(cmd,text,cls='mini')=>'<button class="'+cls+'" data-do="'+cmd+'">'+text+'</button>';
@@ -124,9 +128,10 @@ const talk={
 function listen(t=s){
  const k=hearing||E.days7[t.b][2];
  const leads=Object.values(E.offers(t.a,t.b,t.f)).filter(o=>o.pledge&&o.n===k);
- const faces=K(talk).map(n=>'<button data-do="hear-'+n+'" aria-pressed="'+(n===k)+'">'+portraitsOf(n)+'<span>'+E.people[n]+'</span></button>').join('');
+ const faces=K(talk).map(n=>'<button data-do="hear-'+n+'" aria-pressed="'+(n===k)+
+  '" aria-label="'+E.people[n]+'" title="'+E.people[n]+'">'+portraitsOf(n)+'</button>').join('');
  return '<div id="hear"><div class="neighbors" role="group" aria-label="立ち話の相手を選ぶ">'+faces+'</div>'+
- voice(k,talk[k][0])+'<details><summary>立ち話の続き（日は進みません）</summary><p>'+talk[k][1]+'</p>'+
+ '<details><summary><b>'+E.people[k]+'</b>'+talk[k][0]+'</summary><p>'+talk[k][1]+'</p>'+
  leads.map(o=>line(o.source,o.why)).join('')+'</details></div>';
 }
 const marketNotes={market_share:'別の役目に就けば、熊さんが助けてくれる',market_fetch:'荷を運んで稼ぐ',market_limit:'一人に売る量を決める'};
@@ -149,10 +154,10 @@ function walk(t){
   '<div class="hud"><span>寄り道<em></em>'+name+'</span><span>三毛　'+seen.length+' / 3</span></div>'+speech('源太',text)+'</div>'+
   '<div class="sheet"><h2>'+(done?'源太の鈴が戻った！':found?'次はどこへ？':'三毛を探そう')+'</h2>'+
   (done?voice('child','明日は井戸で待ってるよ。'):'<div class="lanes">'+K(lanes).map(id=>'<button data-do="lane-'+id+'" aria-pressed="'+(id===street)+'">'+(seen.includes(id)?'✓ ':'')+lanes[id][0]+'</button>').join('')+'</div>')+
-  '<div class="pills">'+(!found?button('hint','ヒント'):'')+button('return','仕事に戻る','main')+'</div><p class="small">日も銭も使わず、いつでも戻れます。</p></div></div>';
+  '<div class="pills">'+(!found?button('hint','ヒント'):'')+button('return','仕事に戻る','main')+'</div><p class="small explanation">日も銭も使わず、いつでも戻れます。</p></div></div>';
 }
 function wander(cmd,id){
- if(tab!=='play'||stage(s)!=='a')return;
+ if(stage(s)!=='a')return;
  const seen=s.tracks||[];
  if(cmd==='trail')street=K(lanes).find(k=>!seen.includes(k))||'well';
  else if(!street)return;
@@ -166,17 +171,15 @@ function wander(cmd,id){
 
 
 function view(t){
- const k=stage(t),day=days[k],o=t.c?E.offers(t.a,t.b,t.f)[t.c]:null,m=t.pick!==undefined?N.scene(t):null;
+ const k=stage(t),o=t.c?E.offers(t.a,t.b,t.f)[t.c]:null,m=t.pick!==undefined?N.scene(t):null;
  const p=m?.p||((k==='pick'||k==='role')?E.resolve(t):null);
  let title='',body='',options='',caption='';
  if(k==='a'){
-  title='誰を手伝う？';
-  caption=speech('おかみさん','たろう、祭りの後始末を頼むよ！');
+  caption=speech('おかみさん','たろう、誰の片づけを手伝う？');
   options=btn(k,'cleanup_street','道を空ける','','火消し頭','firechief')+
    btn(k,'cleanup_merchants','店じまい','','熊さん','fishmonger')+
    btn(k,'cleanup_lost','落とし物を返す','','瓦版屋','newsman');
  }else if(k==='b'){
-  title='井戸の列、どうする？';
   caption=speech('源太',(gotBell(t)?'昨日はありがと！　':'')+'家を空けられない人は、並べないよ。');
   options=btn(k,'well_carry','水を届ける','','源太','child')+
    btn(k,'well_queue','順番を決める','','おかみさん','landlord')+
@@ -184,23 +187,26 @@ function view(t){
  }else if(k==='c'){
   title='魚は十籠、誰に回す？';
   const all=E.offers(t.a,t.b,t.f);
-  body='<details><summary>'+names[t.f]+'　巡り合わせを変える</summary><p>'+E.fortune[t.f][1]+'</p><div class="pills">'+
-   K(names).map(f=>'<button data-do="luck-'+f+'" aria-pressed="'+(t.f===f)+'">'+names[f]+'</button>').join('')+'</div></details>'+listen(t)+'<h3>今日の一件</h3>';
+  let ties='',solo='';
+  body=listen(t);
   for(const id of ['intro7','intro6','chance','market_share','market_fetch','market_limit']){
    const z=all[id];if(!z)continue;
-   const from=id==='chance'?(z.warm?'口添えあり・代役4文':'偶然'):z.pledge?E.people[z.n]+'の紹介':'自力';
-   const note=z.pledge?'明日の約束　'+z.pledge.replace(/^明日[もの]/,''):marketNotes[id];
-   options+=btn(k,id,z.title,note,from+(z.coin?'　＋'+z.coin+'文':''),id==='chance'?npc(E.roles[z.r].peer):z.pledge?z.n:'');
+   const from=id==='chance'?names[t.f]+(z.warm?'・代役4文':''):z.pledge?E.people[z.n]+'の紹介':'';
+   const note=z.pledge?'明日　'+z.pledge.replace(/^明日[もの]/,''):marketNotes[id];
+   if(z.pledge)ties+=btn(k,id,z.title,note,from,id==='chance'?npc(E.roles[z.r].peer):z.n);
+   else solo+=btn(k,id,z.title,note,z.coin?money(z.coin):'');
   }
+  body+='<div class="work" role="group" aria-label="仕事を探す">'+
+   '<button data-do="show-ties" aria-controls="ties" aria-pressed="true">人の縁</button>'+
+   '<button data-do="show-solo" aria-controls="solo" aria-pressed="false">自分の腕</button></div>'+
+   '<div id="ties" class="opt">'+ties+'</div><div id="solo" class="opt" hidden>'+solo+'</div>';
  }else if(k==='j'||k==='repair'){
   const fee=o.warm?4:8,peer=E.roles[o.r].peer;
   if(k==='j'){
-    title=o.pledge?'先約か、夜回りか':'夜回りの助っ人';
     caption=speech('火消し頭',o.pledge?'夜回りに出るなら、先約はどうする？':'人手が足りねえ。どこを頼める？');
     if(o.pledge)options+=btn(k,'keep','約束を自分で果たす',o.pledge,peer+'との先約',npc(peer));
     for(const [id,[label,r]] of Object.entries(E.jobs))options+=btn(k,id,label,'','夜回り・'+E.roles[r].key);
   }else{
-    title='先約をどうする？';
     caption=speech(peer,'夜回りだって？　うちの頼みは？');
     body=line('先約',o.pledge)+line('夜回り',E.jobs[t.j][0]);
     options=btn(k,'yes','手代に引き継ぐ',o.warm?'口添えで代役代は半額。縁は残る。':'代役を頼み、縁を残す。','−'+fee+'文')+
@@ -218,7 +224,7 @@ function view(t){
   if(p.full)caption=speech(p.source,requests[p.r]);
   body=p.full?'<p class="small">引き受けた責任　'+p.duty+'。</p>':'<p>どの案を推す？　決めるのは町の世話人だ。</p>';
   if(p.status==='debt')body+=why(p.follow);
-  body+='<details><summary>'+(p.full?'声がかかった訳':'役目に就くには')+'</summary>'+
+  body+='<details class="explanation"><summary>'+(p.full?'声がかかった訳':'役目に就くには')+'</summary>'+
    (p.status!=='debt'?'<p>'+p.follow+'</p>':'')+'<p>'+p.reason+'</p>'+(p.joint?line(p.cosign+'との縁',p.joint.why):'')+'</details>';
   options=p.options.map((v,i)=>i===2?btn(k,i,v,p.joint.cost,p.cosign+'と連名',npc(p.cosign)):btn(k,i,v,E.resolve({...t,pick:i}).effect)).join('');
  }else if(k==='x'||k==='y'||k==='z'){
@@ -231,11 +237,11 @@ function view(t){
   }else if(k==='y'){
    title=m.relation;
    caption=speech(m.people[m.met?1:0],onlyTalk());
-   body=details('昨日のいきさつ',m.today.split('「')[0]);
+   body='<div class="explanation">'+details('昨日のいきさつ',m.today.split('「')[0])+'</div>';
   }else{
    title=m.linked?'町は、もう動いていた':'隣町からの頼み';
    caption=speech('飛脚の新六',m.otherLine);
-   body=(m.linked?'<p class="shout">'+m.witness+'</p>':'')+details('昨日の返事',m.noon);
+   body=(m.linked?'<p class="shout">'+m.witness+'</p>':'')+'<div class="explanation">'+details('昨日の返事',m.noon)+'</div>';
   }
   const choices=k==='x'?m.eleven:k==='y'?m.twelve:m.thirteen;
   options=choices.map(v=>{
@@ -259,18 +265,17 @@ function view(t){
    (m.debt?why(m.future):'')+
    details(p.role+'の歩み',line('町での判断',p.title)+line('縁の行方',m.end)+'<p>'+m.future+'</p>'+
     line('銭の動き',p.purse+'文（10日目） → '+m.records.map(v=>v.balance+'文').join(' → ')))+
-   '<div class="pills">'+button('save','この人生を残して比べる','main')+button('rewind','9日目から選び直す')+button('again','別の人生を始める')+'</div><p class="small">直近の二件を、この画面を閉じるまで残せます。</p>';
+   '<div class="pills">'+button('save','この人生を残して比べる','main')+button('again','別の人生を始める')+'</div><p class="small">直近の二件を、この画面を閉じるまで残せます。</p>';
  }
  const reel=illustration(t,k,m,caption);
- return '<div class="chapter at-'+k+'">'+reel+'<div class="sheet"><h2>'+title+'</h2>'+body+(options?opt(options):'')+'</div></div>'+
-  '<div class="tools">'+(historyList.length?button('back','一手戻す'):'')+
-  (day===6?button('trail',gotBell(t)?'源太の鈴':'三毛を追う','trail'):'')+button('demo',day===6?'見本から試す':'場面を選ぶ')+
-  (day>6?button('journal','縁の覚え書き'):'')+'</div>';
+ return '<div class="chapter at-'+k+'">'+reel+'<div class="sheet">'+
+  (title?'<h2>'+title+'</h2>':'')+body+(options?opt(options):'')+'</div></div>';
 }
 function book(t){
  const rows=[];
  const add=(heading,a,b='')=>rows.push('<li><small>'+heading+'</small><b>'+a+'</b>'+(b?'<div>'+b+'</div>':'')+'</li>');
  if(gotBell(t))add('6日目　寄り道','三毛を追って源太に鈴を返した');
+ else if(t.tracks?.length)add('6日目　寄り道','三毛を見つけた場所　'+t.tracks.length+' / 3',t.tracks.map(id=>lanes[id][0]).join(' → '));
  if(t.a)add('6日目　'+E.days6[t.a][0],E.people[E.days6[t.a][2]]+'が見ていた');
  if(t.b)add('7日目　'+E.days7[t.b][0],E.people[E.days7[t.b][2]]+'が覚えている');
  if(t.c){
@@ -288,7 +293,7 @@ function book(t){
  }
  const people=t.pick!==undefined?N.scene(t).edges:[];
  const knots=people.map(e=>'<li><div>'+faces([e.a,e.b])+'</div><div><b>'+e.a+' → '+e.b+'</b><br>'+e.how+'</div></li>').join('');
- return '<h3>縁の覚え書き</h3>'+(knots?'<ul class="knots">'+knots+'</ul>':'')+'<ul class="log">'+rows.join('')+'</ul>';
+ return (knots?'<ul class="knots">'+knots+'</ul>':'')+'<ul class="log">'+rows.join('')+'</ul>';
 }
 function snapshot(u,i,label){
  const m=N.scene(u),p=m.p;
@@ -314,16 +319,23 @@ function dated(txt){
  return txt.replaceAll('明日の朝に訂正を確かめる','9日目の朝に訂正を確かめる').replaceAll('明日も届け先を一緒に確かめる','9日目も届け先を一緒に確かめる').replaceAll('明日の約束は「9日目','約束は「9日目');
 }
 function render(){
- $('trial').open=false;$('book').hidden=true;
- $('story').innerHTML=street?walk(s):dated(view(s));$('book').innerHTML=dated(book(s));
+ const k=stage(s);
+ $('story').innerHTML=street?walk(s):dated(view(s));
+ Menu.dock(document.querySelector('#story .scene'));
+ $('book').innerHTML=dated(book(s));
+ $('tools').innerHTML=(historyList.length?button('back','一手戻す'):'')+
+  (k==='end'?button('rewind','9日目から選び直す'):'')+
+  (k==='a'&&!street?button('trail',gotBell(s)?'源太の鈴':'三毛を追う'):'')+
+  (k!=='a'||s.tracks?.length?'<button data-pane="book">縁の覚え書き</button>':'')+
+  (k==='c'?'<button data-pane="fortune">巡り合わせを変える</button>':'');
+ $('tools').hidden=!$('tools').innerHTML;
+ $('fortune').innerHTML=k==='c'?'<p>'+E.fortune[s.f][1]+'</p><div class="pills">'+
+  K(names).map(f=>'<button data-do="luck-'+f+'" aria-pressed="'+(s.f===f)+'">'+names[f]+'</button>').join('')+'</div>':'';
  $('jump').innerHTML=jumps.map(([name,note],i)=>btn('jump',i,name,note)).join('')+btn('jump','new','6日目からやり直す','巡り合わせを一度だけ引き直す。');
 }
-function gotoTab(id,scroll=true){
- tab=id;
- for(const k of ['play','compare','notes'])$(k).hidden=k!==id;
- for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',b.dataset.tab===id);
- if(id==='compare')compare();else if(id==='play')render();
- if(scroll)$('tabs').scrollIntoView({block:'start'});
+function showComparison(){
+ compare();
+ Menu.open('compare');
 }
 function rewind(t,day){
  const v={};
@@ -342,7 +354,7 @@ function act(field,v){
 }
 function loadStory(t){
  street='';hint=false;
- s={...t};historyList=[];hearing='';$('trial').open=false;gotoTab('play',false);moveTop();
+ s={...t};historyList=[];hearing='';Menu.close();render();moveTop();
 }
 function moveTop(){$('story').focus({preventScroll:true});$('tabs').scrollIntoView({block:'start'})}
 // 途中再開と通しプレイでキーの並びや単独候補の省略が異なっても、同じ一件。
@@ -351,11 +363,12 @@ function lifeKey(t){
 }
 function command(v){
  const [cmd,index]=v.split('-');
+ if(['trail','luck','back'].includes(cmd))Menu.close();
  if(['trail','lane','catch','hint','return'].includes(cmd))return wander(cmd,index);
  if(cmd==='back'&&historyList.length){s=historyList.pop();hearing='';render();moveTop()}
- if(cmd==='journal'){
-  $('book').hidden=!$('book').hidden;
-  if(!$('book').hidden)$('book').scrollIntoView({block:'nearest'});
+ if(cmd==='show'&&stage(s)==='c'&&(index==='ties'||index==='solo')){
+  for(const id of ['ties','solo'])$(id).hidden=id!==index;
+  for(const b of document.querySelectorAll('.work button'))b.setAttribute('aria-pressed',String(b.dataset.do===v));
  }
  if(cmd==='hear'){
   hearing=index;$('hear').outerHTML=listen();
@@ -368,15 +381,18 @@ function command(v){
  }
  if(cmd==='luck'){s.f=index;historyList=historyList.map(old=>({...old,f:index}));render();moveTop()}
  if(cmd==='again')loadStory({f:E.draw(Math.floor(Math.random()*10))});
- if(cmd==='demo'||cmd==='restart'){$('trial').open=!$('trial').open;if($('trial').open)$('trial').scrollIntoView({block:'nearest'})}
- if(cmd==='duo')gotoTab('compare');
- if(cmd==='home')gotoTab('play');
+ if(cmd==='duo')showComparison();
+ if(cmd==='home')Menu.close();
  if(cmd==='save'&&stage(s)==='end'){
   const key=lifeKey(s);
   mem=[...mem.filter(old=>lifeKey(old)!==key).slice(-1),{...s}];
-  swatch=samples.length;gotoTab('compare');
+  swatch=samples.length;showComparison();
  }
- if(cmd==='pair'){swatch=Number(index);compare();$('tabs').scrollIntoView({block:'start'})}
+ if(cmd==='pair'){
+  swatch=Number(index);compare();
+  $('drawer').scrollTop=0;
+  document.querySelector('#compare [aria-pressed="true"]')?.focus({preventScroll:true});
+ }
  if(cmd==='rewind')loadStory(rewind(s,9));
  if(cmd==='last'||cmd==='retry'){
   const t=swatch===samples.length?(mem[Number(index)]||routeA):samples[swatch][2+Number(index)];
@@ -385,7 +401,6 @@ function command(v){
 }
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');if(!b||!b.isConnected)return;
- if(b.dataset.tab)gotoTab(b.dataset.tab);
  if(b.dataset.field)act(b.dataset.field,b.dataset.value);
  if(b.dataset.do)command(b.dataset.do);
 });
@@ -393,4 +408,4 @@ document.querySelectorAll('table').forEach(table=>{
  const labels=Array.from(table.querySelectorAll('th'),th=>th.textContent);
  table.querySelectorAll('tbody tr').forEach(row=>Array.from(row.cells).forEach((td,i)=>td.dataset.th=labels[i]));
 });
-gotoTab('play',false);
+render();

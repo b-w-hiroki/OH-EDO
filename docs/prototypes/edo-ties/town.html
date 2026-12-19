@@ -8,15 +8,9 @@
 :root{--weather:url(art/weather.webp);--ink:#142e41;--line:#dfc9a6;--rust:#a83a24;--leaf:#145c56;--cream:#fffaf0;--serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
 body{font:16px/1.7 system-ui,"Hiragino Sans",sans-serif;color:var(--ink);background:#f7efdd;margin:0;overflow-wrap:anywhere}
 h1,h2,h3,p{margin:0}h1,h2,h3,strong,.voice{font-family:var(--serif);line-height:1.5}
-header{background:var(--ink);color:var(--cream);border-bottom:3px solid #c99e52}
-.top,main{max-width:1000px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;padding:11px 4%}
-h1{font-size:clamp(20px,3.5vw,30px);letter-spacing:.07em}
-h1 span{display:inline-block;margin-right:9px;vertical-align:middle;background:#b23b23;padding:4px 7px;border:1px solid #efc68d;transform:rotate(-3deg);font:bold 13px Georgia,serif}
+main{max-width:1180px;margin:auto;padding:26px 14px}
 a{color:var(--leaf);text-underline-offset:4px}
-.top a{color:#ffe3a2;font-size:14px}
-main{padding:26px 14px}
-.game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--cream);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 7px 20px #4e331011}
+.game{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);background:var(--cream);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 7px 20px #4e331011}
 aside{border-right:1px solid var(--line)}
 #view{aspect-ratio:3/2;background-size:302% 302%;background-position:var(--x) var(--y);display:flex;align-items:flex-start;justify-content:space-between;padding:12px}
 #view b{font-size:14px;letter-spacing:.12em;background:#112c40e8;color:white;padding:3px 10px;border-radius:3px}
@@ -43,7 +37,7 @@ small,.label{display:block;color:var(--rust);font-size:14px;font-weight:bold}
 #turn .minor{text-align:center}
 .focus{padding:12px;background:#eff4e9;border-left:3px solid var(--leaf);margin:12px 0}
 .focus b{font-size:14px;color:var(--leaf);display:block}
-#read{margin:20px auto 10px;max-width:900px;scroll-margin-top:10px}
+#read{margin:0 auto 10px;max-width:900px;scroll-margin-top:10px}
 #read>p{font-size:14px}
 #read details{background:var(--cream);border:1px solid var(--line);padding:5px 4%;border-radius:8px;margin-top:10px}
 #read summary{font-size:18px;font-family:var(--serif)}
@@ -57,7 +51,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th{background:var(--ink);color:white}
 td,th{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}
 td:first-child{font-weight:bold}
-footer{text-align:center;font-size:13px;margin-top:24px;color:#66553c}
 @media(max-width:700px){
  main{padding:0}
  .game{display:block;border:0;border-radius:0}
@@ -72,15 +65,18 @@ footer{text-align:center;font-size:13px;margin-top:24px;color:#66553c}
  tr{margin-bottom:12px}
  thead{display:none}
  td:first-child{background:#f0dfbd}
- td:not(:first-child):before{content:attr(data-th);display:block;color:var(--leaf);font-size:13px;font-weight:bold}
+ #drawer[open] #read:not([hidden]) td:not(:first-child):before{content:attr(data-th);display:block;color:var(--leaf);font-size:13px;font-weight:bold}
 }
 
 [hidden]{display:none!important}
-nav,.foot{display:flex;gap:8px}
-nav{margin-bottom:14px}
-nav button{border:0;border-bottom:3px solid #cfb68c;border-radius:0;background:none}
-nav [aria-pressed=true]{color:var(--rust);border-bottom-color:var(--rust);background:#fff8e9}
-.postcard{aspect-ratio:3/2;background-image:url(art/tomorrow.webp);background-size:201% 201%}
+.vista{position:relative;aspect-ratio:3/2;overflow:hidden}
+.day{display:flex;position:absolute;top:12px;left:12px;background:#102b3feb;color:#fffaf0;
+ font-size:14px;font-weight:bold;line-height:1.5;align-items:center;padding:5px 11px;border-radius:6px}
+.day span+span{display:flex;align-items:center;gap:6px}
+.day span+span:before{content:"";height:14px;width:1px;background:#eed69399;margin:0 5px 0 11px}
+.day i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#efbc50;box-shadow:inset 0 0 0 2px #bc7f2b;border:1px solid #ffe392}
+.day i:before{content:"";width:5px;height:5px;background:#76512e}
+.postcard{position:absolute;top:0;left:50%;height:100%;transform:translateX(-50%);aspect-ratio:3/2;background-image:url(art/tomorrow.webp);background-size:201% 201%}
 .postcard.bridge{background-position:100% 0}
 .postcard.empty{background-position:0 100%}
 .postcard.full{background-position:100% 100%}
@@ -88,36 +84,92 @@ nav [aria-pressed=true]{color:var(--rust);border-bottom-color:var(--rust);backgr
 .riverRain{background-position:100% 50%}
 .streetRain{background-position:0 50%}
 .riverSun{background-position:100% 0}
-#rain .voice{display:flex;align-items:center;gap:14px;padding:12px 4%}
+#rain .voice{border-top:2px solid #d7a954;display:flex;align-items:center;gap:14px;padding:12px 4%}
 .portrait{display:block;flex:none;width:68px;aspect-ratio:1;border:2px solid var(--line);border-radius:50%;background:url(art/people.webp) 0 0/303% 203%}
 .otaki{background-position:50% 0}
 .shinroku{background-position:50% 100%}
 .kinu{background-position:100% 100%}
+#rain .voice p{line-break:strict;text-wrap:pretty}
 #rain .voice span{display:block;font-size:14px}
 #rain:focus{outline:none}
-.hand{align-self:center;padding:20px 5%}
-.hand h2{font-size:22px;text-wrap:balance}
-.hand button[data-pick]{text-align:left;margin-top:10px;padding:10px 12px}
-.hand button[data-pick]:hover{border-color:var(--rust)}
-.hand details{margin-top:10px}
-.hand ol{margin:0;font-size:14px}
-.foot button{font-size:14px;margin:6px 0;width:auto}
+#rain aside{background:var(--ink);align-self:start}
+.hand{display:grid;align-self:center;gap:12px;padding:20px 5%;min-width:0}
+.hand h2{font-size:19px;text-wrap:balance}
+.hand button{box-shadow:0 2px 0 #bda77e56}
+.hand button[data-pick]{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;
+ text-align:left;padding:14px 16px;min-height:64px;border-radius:8px;background:linear-gradient(110deg,#fffef8,#fff5dd)}
+.hand button[data-pick]:is(:hover,:focus-visible){border-color:var(--rust);background:#ffefc8}
+.hand .sub,.stake{grid-column:1/-1}
+.hand .sub{font-weight:400}
+.stake{color:#8e3525;font-size:13px}
+.explained .stake{display:none}
+.hand .replay{background:var(--ink);color:white;min-height:52px}
+#ledger{line-height:1.6;padding-left:22px}
+#ledger li{margin-bottom:14px}
+#conditions{border:0}
 @media(max-width:700px){
- nav{margin:0;gap:0}
- nav button{font-size:14px}
- .hand{padding:12px 4%}
- .hand h2{font-size:19px}
+ /* Give the illustration the space left by this turn's actual controls. */
+ #rain{display:flex;flex-direction:column;min-height:100svh}
+ #rain aside{display:contents}
+ #rain .voice,.hand{width:100%;flex:none}
+ .vista{aspect-ratio:auto;flex:1 0 66.67vw;max-height:97vw}
+ .vista:has(.streetRain,.riverRain,.streetSun,.riverSun,.bridge){max-height:122vw}
  #rain .voice{gap:10px;min-height:84px}
  .portrait{width:50px}
- .hand button[data-pick]{padding:8px 12px}
+ .day{top:10px;left:9px;font-size:13px;padding:4px 10px}
+ .hand{padding:18px 4% max(22px,env(safe-area-inset-bottom))}
+ .hand h2{font-size:17px}
+ .hand button[data-pick]{padding:11px 13px}
+}
+@media(max-width:700px) and (min-height:740px) and (max-aspect-ratio: 3/5){
+ #rain .voice{padding:15px 4%;font-size:17px}
+ .portrait{width:60px}
+ .hand:not(:has(h2)){padding-top:clamp(20px,4svh,44px);gap:16px}
+ .hand:not(:has(h2)) button{min-height:76px}
+ .hand:not(:has(h2)) strong{font-size:18px}
+}
+@media(max-height:690px) and (max-width:700px){
+ .hand{gap:8px;padding:12px 4% max(12px,env(safe-area-inset-bottom))}
+ .hand button[data-pick]{min-height:51px;padding:8px 10px}
+ .hand strong{font-size:16px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:701px){
+ main{padding:0}
+ #rain{grid-template-columns:minmax(0,min(57%,(100svh - 78px)*1.5)) minmax(300px,1fr);border:0;border-radius:0}
+ #rain .voice{font-size:16px;gap:8px;padding:7px 3%}
+ .portrait{width:48px}
+ .hand{padding:8px 4%;gap:8px}
+ .hand button[data-pick]{padding:8px 12px;min-height:52px}
 }
 
-</style></head>
-<body><header id="top"><div class="top"><h1><span>OH! EDO</span>江戸の一日</h1><a href="#read">設計を読む</a></div></header>
-<main>
-<nav aria-label="試す"><button data-screen="rain" aria-pressed="true">雨の三日間</button><button data-screen="lab" aria-pressed="false">町と来歴を比べる</button></nav>
-<section id="rain" tabindex="-1" class="game" aria-live="polite"></section>
-<div class="game" id="conditions" hidden>
+</style><link rel="stylesheet" href="menu.css"></head>
+<body>
+<noscript><style>main,#drawer .bar,#menu,#past-days,#conditions{display:none!important}#drawer:not([open]),#read[hidden]{display:block!important;position:static;width:100%;max-height:none}</style>
+<p>遊ぶには JavaScript を有効にしてください。設計帖はこのまま読めます。</p></noscript>
+<main id="top">
+<button id="opener" aria-label="メニューを開く" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false" title="メニュー"></button>
+<section id="rain" aria-label="雨の三日間" tabindex="-1" class="game" aria-live="polite"></section>
+</main>
+<dialog id="drawer" aria-labelledby="panel-title">
+<div class="panel">
+<div class="bar">
+<button id="panel-back" aria-label="メニューに戻る" data-pane="menu" hidden>‹</button>
+<h1 id="panel-title">雨の三日間</h1>
+<button id="leave" aria-label="閉じてゲームに戻る" data-exit autofocus>×</button>
+</div>
+<section id="menu" data-page="雨の三日間">
+<button data-nav="undo" data-exit hidden>一手戻す</button>
+<button data-pane="past-days" hidden>ここまでの歩み</button>
+<button data-pane="conditions">町と来歴を比べる</button>
+<button data-pane="read">設計帖</button>
+<label>選択肢の説明を表示<input id="explain" type="checkbox" autocomplete="off"></label>
+<footer>OH！EDO！　／　birdman studio　・　試作版</footer>
+</section>
+<section id="past-days" data-page="ここまでの歩み" hidden>
+<ol id="ledger"></ol>
+<button data-nav="again">前夜から選び直す</button>
+</section>
+<div class="game" id="conditions" data-page="町と来歴を比べる" data-wide hidden>
 <aside>
 <div id="view" role="img"></div><p id="voice" class="voice"></p>
 <div id="world" class="control"></div>
@@ -127,15 +179,14 @@ nav [aria-pressed=true]{color:var(--rust);border-bottom-color:var(--rust);backgr
 </aside>
 <section id="turn" tabindex="-1" aria-live="polite"></section>
 </div>
-<section id="read"><h2>江戸暮らしの設計帖</h2>
+<section id="read" data-page="江戸暮らしの設計帖" data-wide hidden>
 <p>設計案 0.3　物語と条件の比較は、別々に試せます。</p>
 <details id="core"><summary>一日の遊びと人の評判</summary><article><a href="OH-EDO-core-v03.md">仕組みを読む</a></article></details>
 <details id="lives"><summary>十の生き方と人生の節目</summary><article><a href="lives.md">生き方を読む</a></article></details>
 <details id="towns"><summary>八つの場所と四季、旅の広がり</summary><article><a href="town-seasons.md">町と季節を読む</a></article></details>
-<p><a href="#top">朝に戻る</a></p>
 </section>
-<footer>OH！EDO！ ／ birdman studio　・　設計検討用</footer>
-</main>
+</div></dialog>
+<script src="menu.js"></script>
 <script src="rain.js"></script>
 <script src="town.js"></script>
 <script>
@@ -145,30 +196,36 @@ let log=[];
 const payment=n=>n<0?'元手 '+(-n)+'文':n?'＋'+n+'文':'手間賃なし';
 function playRain(){
  const r=Rain.read(log);
- const scene='<aside><div class="postcard '+r.art+'" role="img" aria-label="'+
+ const scene='<aside><div class="vista"><div class="postcard '+r.art+'" role="img" aria-label="'+
   ({ledger:'河岸で注文帳を囲むお澄とお滝',full:'魚が届いた籠',empty:'魚を待つ空の籠',streetRain:'雨の長屋',riverRain:'雨の河岸',streetSun:'晴れた長屋',riverSun:'晴れた河岸',bridge:'新六と大橋'}[r.art])+'"></div>'+
-  '<div class="voice"><i class="portrait '+r.face+'"></i><p><span>'+ (r.title?'後日談':r.who)+'</span>'+r.line+'</p></div></aside>';
- const ledger=r.history.map((a,i)=>'<li>'+days[i]+'　'+a.title+'　'+payment(a.coin)+'</li>').join('');
- const actions=r.options.map(o=>'<button data-pick="'+o.id+'"><small>'+payment(o.coin)+'</small><strong>'+o.title+'</strong><span class="sub">'+o.note+'</span></button>').join('');
- book.innerHTML=scene+'<div class="hand"><small>'+days[r.day-1]+'　／　手元 '+r.purse+'文</small><h2>'+(r.title||r.why)+'</h2>'+
- actions+(ledger?'<details><summary>ここまでの歩み</summary><ol>'+ledger+'</ol></details>':'')+
- '<div class="foot">'+(log.length?'<button data-nav="undo">一手戻す</button>':'')+
- (log.length>1?'<button data-nav="again">前夜から選び直す</button>':'')+'</div></div>';
+  '<div class="day"><span>'+days[r.day-1]+'</span><span><i aria-hidden="true"></i>'+r.purse+'文</span></div></div>'+
+  '<div class="voice"><i class="portrait '+r.face+'"></i><p><span>'+ (r.title||r.who)+'</span>'+r.line+'</p></div></aside>';
+ $('ledger').innerHTML=r.history.map((a,i)=>'<li>'+days[i]+'　'+a.title+'　'+payment(a.coin)+'</li>').join('');
+ for(const el of document.querySelectorAll('#menu [data-nav],#menu [data-pane="past-days"]'))el.hidden=!log.length;
+ // Keep the immediate stakes visible even when the longer hints are off.
+ const stakes={join:'明朝は二人に任せる',notice:'魚は明日',break:'お澄に借り',market:'借りは残る'};
+ const actions=r.options.map(o=>'<button data-pick="'+o.id+'"><strong>'+o.title+'</strong>'+
+  '<small>'+(o.coin?payment(o.coin):'0文')+'</small>'+
+  (stakes[o.id]?'<span class="stake">'+stakes[o.id]+'</span>':'')+
+  '<span class="explanation sub">'+o.note+'</span></button>').join('');
+ const intro=r.title?'':r.day===2?'<h2>'+r.why+'</h2>':'<p class="explanation">'+r.why+'</p>';
+ const again='<button class="replay" data-nav="again">もう一度遊ぶ</button>';
+ book.innerHTML=scene+'<div class="hand">'+intro+(actions||again)+'</div>';
+ Menu.dock(book.querySelector('.vista'));
 }
-book.addEventListener('click',e=>{
+function chooseRain(e){
  const b=e.target.closest('button');
  if(!b||!b.isConnected)return;
  if(b.dataset.pick)log.push(b.dataset.pick);
  else if(b.dataset.nav==='undo')log.pop();
- else log=[];
+ else if(b.dataset.nav==='again')log=[];
+ else return;
+ Menu.close();
  playRain();
- book.focus({preventScroll:true});document.getElementById('top').scrollIntoView();
-});
-for(const button of document.querySelectorAll('[data-screen]'))button.addEventListener('click',()=>{
- const rain=button.dataset.screen==='rain';
- book.hidden=!rain;$('conditions').hidden=rain;
- for(const b of document.querySelectorAll('[data-screen]'))b.setAttribute('aria-pressed',String(b===button));
-});
+ book.focus({preventScroll:true});$('top').scrollIntoView();
+}
+book.addEventListener('click',chooseRain);
+$('drawer').addEventListener('click',chooseRain);
 playRain();
 
 const historyOfToday={...Town.start};
@@ -203,13 +260,14 @@ $('turn').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const id=b.dataset.action;
  if(!id){
-  if(b.dataset.reset)Object.assign(historyOfToday,Town.start);
+  if(!b.dataset.reset)return;
+  if(b.dataset.reset==='yes')Object.assign(historyOfToday,Town.start);
   render();
  }else{
   const r=Town.decide(historyOfToday,id);
   $('turn').innerHTML='<span class="label">'+(r.fee?'手間賃　'+r.fee+'文':'手間賃なし')+'</span><h2>明日の朝</h2><p>'+r.next+'</p>'+
   '<p class="focus"><b>今日の一籠</b>'+r.basket+'</p>'+(r.debt?'<p>お澄への借りは残っている。</p>':'')+
-  '<button class="primary">同じ朝をやり直す</button><button class="minor" data-reset="yes">最初の雨の日に戻す</button>';
+  '<button class="primary" data-reset="repeat">同じ朝をやり直す</button><button class="minor" data-reset="yes">最初の雨の日に戻す</button>';
  }
  $('turn').focus({preventScroll:true});$('turn').scrollIntoView({block:'nearest'});
 });

@@ -1,25 +1,38 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OH！EDO！｜縁の行方</title>
-<link rel="stylesheet" href="stage.css"></head>
+<link rel="stylesheet" href="stage.css"><link rel="stylesheet" href="menu.css"></head>
 <body>
-<header id="tabs"><div class="wrap">
-<h1><span class="seal">OH!<br>EDO</span>縁の行方</h1>
-<nav aria-label="章"><button data-tab="play" aria-current="true">町で遊ぶ</button><button data-tab="compare">人生を比べる</button><button data-tab="notes">設計帖</button></nav>
-</div></header>
-<main class="wrap">
-<noscript>
-<style>nav,#play,#compare{display:none!important}#notes[hidden]{display:block!important}</style>
-<p class="why">選択を試す場合は、JavaScriptが使えるブラウザで開いてください。以下から設計と比較例を読めます。</p>
-</noscript>
-<section id="play">
+<main class="wrap" id="tabs">
+<noscript><style>#play{display:none!important}#drawer:not([open]),#notes[hidden]{display:block!important;position:static;width:100%;max-height:none}#drawer .bar,#menu,#compare,#book,#trial{display:none!important}</style>
+<p class="why">遊ぶには JavaScript を有効にしてください。設計と比較例はこのまま読めます。</p></noscript>
+<section id="play" aria-label="縁の行方">
+<button id="opener" aria-label="メニューを開く" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false" title="メニュー"></button>
 <div id="story" tabindex="-1"></div>
-<aside><div class="card" id="book" hidden></div><details class="card" id="trial"><summary>別の場面から試す</summary>
-<p class="small">今の歩みが入れ替わります。残した記録は消えません。</p>
+</section></main>
+<dialog id="drawer" aria-labelledby="panel-title">
+<div class="panel">
+<div class="bar">
+<button id="panel-back" aria-label="メニューに戻る" data-pane="menu" hidden>‹</button>
+<h1 id="panel-title">縁の行方</h1>
+<button id="leave" aria-label="閉じてゲームに戻る" data-exit autofocus>×</button>
+</div>
+<section id="menu" data-page="縁の行方">
+<div class="menu-list" id="tools" hidden></div>
+<button data-do="duo">人生を比べる</button>
+<button data-pane="trial">場面を選ぶ</button>
+<button data-pane="notes">設計帖</button>
+<label>選択肢の説明を表示<input id="explain" type="checkbox" autocomplete="off"></label>
+<footer>OH！EDO！　／　birdman studio　・　試作版</footer>
+</section>
+<section id="fortune" data-page="巡り合わせを変える" hidden></section>
+<section id="book" data-page="縁の覚え書き" hidden></section>
+<section id="trial" data-page="場面を選ぶ" hidden>
+<p class="small">選ぶと今の歩みが入れ替わります。残した記録は消えません。</p>
 <div class="opt" id="jump"></div>
-</details></aside></section>
-<section id="compare" hidden></section>
-<section id="notes" hidden><article><!-- notes:start -->
+</section>
+<section id="compare" data-page="人生を比べる" data-wide hidden></section>
+<section id="notes" data-page="設計帖" data-wide hidden><article><!-- notes:start -->
 <h2 style="margin-top:0">OH！EDO！　縁の行方</h2>
 <p>成り上がりの設計帖 0.2　｜　2026年12月18日　｜　birdman studio</p>
 <blockquote>
@@ -286,7 +299,8 @@
 <p><a href="https://github.com/b-w-hiroki/OH-EDO/tree/4c77265e3da0293c62cf228c75c86832204b619e">本編の参照点</a> と <a href="OH-EDO-core-v01.md">初稿の設計書</a> を引き継ぐ。今回の成果は独立した設計試作。1〜5日目、本編の総合ランク、10日目の既存三方針、実機保存、後半の横向き進行問題の修正は含まない。ブラウザを閉じると記録は消える。</p>
 <p>採用時は主行動の履歴に加えて、紹介元と先、目撃した行動、約束と履行手段、役目を頼んだ人、二人の合意日と初回成立日を別々に保存する。試作内の「6日目の紹介」などを本編の保存IDに流用せず、相手と仕事の組で識別する。二人の合意を先に記録し、翌朝に実際に一件が完了したときだけ町の変化を記録する。役目選択・引き継ぎ・日付更新で途中再開しても、手間賃や町の変化が二重に付かないようにする。</p>
 <!-- notes:end --></article></section>
-</main><footer>OH！EDO！　／　birdman studio　・　試作版</footer>
+</div></dialog>
+<script src="menu.js"></script>
 <script src="rules.js"></script>
 <script src="after.js"></script>
 <script>

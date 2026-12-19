@@ -29,7 +29,7 @@ const Rain=(()=>{
  };
  function read(log=[]){
   let purse=10;
-  let page={day:1,art:'ledger',face:'osumi',who:'お澄',line:'明日は雨だよ。きぬさんの魚、どうしようか。',why:'前夜　長屋への一籠',options:[
+  let page={day:1,art:'ledger',face:'osumi',who:'お澄',line:'明日は雨だよ。きぬさんの魚、どうする？',why:'前夜　長屋への一籠',options:[
    choice('self','自分で仕分けて届けると約束',6,'今夜の手間賃。明朝も自分の仕事'),
    choice('join','お澄とお滝を引き合わせる',0,'今夜は相談。明朝は二人にお任せ')]};
   const history=[];
@@ -41,7 +41,7 @@ const Rain=(()=>{
     const free=id==='join';
     page={day:2,art:free?'riverRain':'streetRain',face:free?'shinroku':'otaki',who:free?'新六':'お滝',
      why:free?'お澄とお滝が、きぬの分を確保した。':'荷船が遅れ、残った魚は一籠だけ。',
-     line:free?'ひとり足りねえ。一緒に大橋を渡らないか？':'先に店へ回してくれたら、六文出すよ。',
+     line:free?'ひとり足りねえ。一緒に大橋を渡らないか？':'先に店へ回せば、六文だよ。',
      options:free?[choice('bridge','新六と隣町へ走る',4,'きぬの分は二人が届ける'),crate]:
       [choice('home','約束どおり、きぬに届ける',4,'河岸の頼みを断る'),
        choice('notice','お澄に断って店へ運ぶ',4,'連絡の分、手間賃は減る。魚は明日'),

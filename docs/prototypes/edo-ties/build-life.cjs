@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const read=(name,encoding='utf8')=>fs.readFileSync(path.join(__dirname,name),encoding);
 const {parse}=require(process.env.MARKED_PATH||'marked');
 const files={'OH-EDO-core-v03.md':'core','lives.md':'lives','town-seasons.md':'towns'};
-let html=read('town.html');
+let html=read('town.html').replace('<link rel="stylesheet" href="menu.css">',()=>'<style>'+read('menu.css')+'</style>');
 let documents=0;
 html=html.replace(/<article><a href="([^"]+\.md)">.*?<\/a><\/article>/g,(_,name)=>{
  assert.ok(files[name]);documents++;
@@ -14,7 +14,7 @@ html=html.replace(/<article><a href="([^"]+\.md)">.*?<\/a><\/article>/g,(_,name)
 });
 assert.equal(documents,3);
 html=html.replace(/url\((art\/\w+\.webp)\)/g,(_,file)=>'url(data:image/webp;base64,'+read(file,null).toString('base64')+')')
- .replace(/<script src="(town|rain)\.js"><\/script>/g,(_,name)=>'<script>\n'+read(name+'.js')+'\n</script>');
+ .replace(/<script src="(town|rain|menu)\.js"><\/script>/g,(_,name)=>'<script>\n'+read(name+'.js')+'\n</script>');
 assert.equal(html.match(/data:image\/webp/g).length,3);
 assert.doesNotMatch(html,/src="|href="(?!#)|url\(art\/|libfile_|file:\/\//);
 new vm.Script([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n'));
