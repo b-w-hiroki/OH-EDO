@@ -39,7 +39,8 @@ function createEmakiUI({state,display,btn,face,go,draw,sound,label,nearby,place}
  };
  const tasks={water:'水汲み',fish:'鯛の値踏み',soup:'あら汁の売り込み',bell:'鈴探し',ice:'氷の手配',letter:'文の配達',proof:'瓦版の見直し',
   porridge:'朝粥の配達',banquet:'花見の席の世話',judge:'魚の目利き',berth:'舟の手配',sew:'晴れ着の仕立て',fair:'市の切り盛り',loads:'船荷の差配',
-  print:'聞き込み',express:'注文取り',dango:'団子を一串こしらえるの',cloth:'反物の商い',survey:'町の測量',press:'絵の出版',guide:'道中図作り',study:'芋作り'};
+  print:'聞き込み',express:'注文取り',dango:'団子を一串こしらえるの',cloth:'反物の商い',survey:'町の測量',press:'絵の出版',guide:'道中図作り',study:'芋作り',
+  merchant:'行商',monk:'お寺の鐘つき',ronin:'街道の仕事',dojo:'道場の稽古',courier:'飛脚の仕事',clerk:'帳面の見直し',evil:'菓子折りの受け渡し',hero:'悪事の聞き込み'};
  const actions={stay:'舟を見送り、二人で花火を見る',work:'一人で舟に乗る',share:'三人で荷を分け、明日の舟へ',
   teach:'なつを弟子にする',home:'うちの長屋に迎える',mend:'なつと一緒に詫びに行く'};
  const log=()=>state().emaki;
@@ -93,11 +94,12 @@ function createEmakiUI({state,display,btn,face,go,draw,sound,label,nearby,place}
  }
  function chapter(k,pages){
   const s=state(),[spring,summer,autumn,winter]=pages;
-  const picked=pages[k]?.action,first=E.beginning(s,spring?.action);
+  const picked=pages[k]?.action,first=E.beginning(E.scene(s,spring),spring?.action);
   const name=spring&&label(spring.action),token=tokens[first?.id];
   if(k===0){
    if(!first)return '風呂敷ひとつで江戸へ来た。初めての仕事を、誰としよう。';
-   const opening=first.tie?token+'が取り持った、'+first.who.map(label).join('と')+'の縁。':
+   const opening=first.role?'初めて「'+first.role+'」と呼ばれた日。'+(first.earned>0?'懐で'+first.earned+'文が鳴った。':''):
+    first.tie?token+'が取り持った、'+first.who.map(label).join('と')+'の縁。':
     token+'で稼いだ最初の'+first.earned+'文。';
    return opening+(picked?name+'と赤い手拭いを半分ずつ。毎年、花火は一緒に見よう。':'「来年も、その先も、花火は一緒に見ようよ」');
   }
@@ -124,6 +126,22 @@ function createEmakiUI({state,display,btn,face,go,draw,sound,label,nearby,place}
    return line+(picked?'町に残すのは、'+ends[winter.action].name+'に決めた。':summer.action==='stay'?keepsakes[spring.action]:back);
   }
   const old=E.scene(s,winter);
+  const way=E.legacy(old,winter.action);
+  if(way){
+   const name='「'+way.role+'」';
+   const memory={
+    merchant:'藍の暖簾の下で、なつが算盤を弾く。'+name+'だった俺と、指の癖までそっくりだ。',
+    monk:'寺の鐘が鳴る。'+name+'の俺がいつも座った席に、なつが旅人の膳を置いた。',
+    ronin:name+'の俺が歩いた道。なつの道中図には、雨宿りのできる軒が一つずつ描き込まれた。',
+    dojo:'暖簾に染め抜かれた'+name+'の文字。道場の奥から、なつの号令と子どもらの足音が響く。',
+    courier:name+'の俺が走った道を、若い飛脚が指でたどる。「この坂で、いつも月が出るんだよ」',
+    clerk:name+'の俺が帳面に書き残した町。なつの錦絵には、あの日の一軒一軒に灯がともっていた。',
+    evil:way.action==='return'?'菓子折りを突き返した日の錦絵だ。'+name+'の袖から、帳簿が少しのぞいている。':
+     '錦絵の真ん中で、小判を抱えた'+name+'が笑う。子どもが指をさした。「たろうさんにそっくりだ」',
+    hero:way.action==='deal'?'なつの錦絵には、空っぽの米蔵がある。戸の向こうで杯を交わすのは、'+name+'の俺だ。':'なつが刷った'+name+'の錦絵。悪事を訴えた町の衆が、俺よりずっと大きく描いてある。'
+   };
+   return memory[way.key];
+  }
   const link=autumn.action==='mend'?'あの晩と同じ笑顔で、なつが':autumn.action==='teach'?'師匠になったなつが、':'家族になったなつが、';
   const farewell={
    table:(D.done(old,'study')?'あの畑の芋で炊いた粥。':'湯気の向こうに、空いた席がひとつ。')+'「おいでよ」'+link+'見知らぬ旅人を手招いた。',
@@ -151,14 +169,14 @@ function createEmakiUI({state,display,btn,face,go,draw,sound,label,nearby,place}
   }).reverse().join('');
   const more=E.candidates(s);
   const add=k<4?'':more.length?btn('others','もう一つの人生を描く',more.length+'人','main'):
-   s.volumes.length<8?'<p class="small">新しい人と仕事をするか、団子を売ると、別の一生も描ける。</p>':'';
+   s.volumes.length<8?'<p class="small">新しい人と頼みや役目を果たすか、団子を売ると、別の一生も描ける。</p>':'';
   display('shelf','人生絵巻<small>全'+(s.volumes.length+1)+'巻</small>',current+add+volumes,false,true);
  }
  function others(){
   const s=state();
   const choices=E.candidates(s).map(id=>{
    const start=E.beginning(s,id);
-   return btn('volume:'+id,face(id)+label(id)+'と約束する',tokens[start.id],'inscribe');
+   return btn('volume:'+id,face(id)+label(id)+'と約束する',start.role||tokens[start.id],'inscribe');
   }).join('');
   display('others','もう一つの人生','<p>あの春、誰と花火の約束をする？　町の暮らしと前の絵巻は残ります。</p>'+choices+btn('shelf','絵巻に戻る'),false,true);
  }

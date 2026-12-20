@@ -15,10 +15,11 @@
  let pointer=null,axis={x:0,y:0},path=[],target='',near='',facing=0,walked=0,prev=0;
  let visitPath='',customer='';
  let lastTransform='',camX=0,camY=0,width=0,height=0,scale=1,shown='',noticeTimer,dirty=false;
- const storage='oh-edo-walk-1';
+ // Import once. The previous game must never overwrite or reinterpret this version's log.
+ const storage='oh-edo-walk-5',legacy=['oh-edo-walk-4','oh-edo-walk-3','oh-edo-walk-2','oh-edo-walk-1'];
  try{
   baseline=localStorage.getItem(storage);
-  const saved=JSON.parse(baseline);
+  const saved=JSON.parse(baseline??localStorage.getItem(legacy[0])??localStorage.getItem(legacy[1])??localStorage.getItem(legacy[2])??localStorage.getItem(legacy[3]));
   if(saved){
    game=Meet.resume(saved.state);
    if(saved.pos&&Number.isFinite(saved.pos.x)&&Number.isFinite(saved.pos.y)&&Roads.inside(saved.pos))player={x:saved.pos.x,y:saved.pos.y};
@@ -37,7 +38,7 @@
   dirty=false;
   if(!storeOK)return;
   try{
-   const raw=JSON.stringify({state:game,pos:player,sound});
+   const raw=JSON.stringify({state:Meet.pack(game),pos:player,sound});
    if(raw===baseline)return;
    if(localStorage.getItem(storage)!==baseline){
     memoryOnly('別の画面に新しい記録があります。ここでの変更は保存されません。再読み込みで最新の記録に戻れます。');
@@ -81,6 +82,26 @@
   world.append(el);cast.set('stall',el);anchors.set('stall',p);
  }
  function landmarks(){
+  world.querySelector('.dojo-board')?.remove();
+  world.querySelectorAll('.venture-sign').forEach(el=>el.remove());
+  for(const v of Meet.ways.ventureSites(game)){
+   const el=document.createElement('i'),name=document.createElement('b');
+   el.className='venture-sign v-'+v.key+(v.legacy?' seal-'+v.legacy:'');
+   el.setAttribute('aria-hidden','true');name.textContent=v.name;
+   el.append(name,document.createElement('i'));
+   if(v.turn){
+    const mark=document.createElement('strong');mark.className='crest '+v.turn;
+    mark.textContent=v.turn==='together'?'結':'競';el.append(mark);
+   }
+   xy(el,v);world.append(el);
+  }
+  const school=Meet.ways.profile(game).school;
+  if(school){
+   const sign=document.createElement('i');
+   sign.className='dojo-board';sign.textContent=Meet.ways.schools[school].split('・')[1];
+   sign.setAttribute('aria-hidden','true');
+   xy(sign,{x:819,y:477});world.append(sign);
+  }
   const site=book.site();
   if(site){
    const card=document.createElement('button');
@@ -119,9 +140,9 @@
   el.setAttribute('aria-label',label(id)+(spots[id]?'を調べる':'に話しかける'));
   el.style.cssText='--size:'+size+'px;--phase:'+(-.58*ids.indexOf(id))+'s;'+(people[id]?pose(id):'');
   xy(el,p);el.style.zIndex=Math.round(p.y);
-  const route=life.at(id)[0],letter=book.target()===id;
-  const icon=task?'ここ！':visitor?'おーい！':letter?'文':linked?'縁':route?life.short[route]:ready&&game.met.includes(id)?'！':'•••';
-  const kind=task?'aim':visitor?'new':letter?'story':linked?'partner':route?'career':icon==='！'?'new':'quiet';
+  const route=life.at(id)[0],letter=book.target()===id,trade=ways.progress(id),venture=ways.ventureAt(id);
+  const icon=task?'ここ！':visitor?'おーい！':letter?'文':trade?ways.short[trade]:venture?'縁':linked?'縁':route?life.short[route]:ready&&game.met.includes(id)?'！':'•••';
+  const kind=task?'aim':visitor?'new':letter?'story':trade?'career':venture?'partner':linked?'partner':route?'career':icon==='！'?'new':'quiet';
   const sprite=spots[id]&&id!=='cat'?'<i class="parcel">'+(id==='paper'?'瓦版':'反物')+'</i>':'<i class="sprite"></i>';
   el.innerHTML=sprite+'<span class="call '+kind+'" aria-hidden="true">'+icon+'</span>';
   world.append(el);cast.set(id,el);anchors.set(id,{x:p.x,y:p.y});
@@ -149,6 +170,9 @@
   if(!reduced&&oldCoins<game.coin)$('coins').animate(
    [{color:'#ffe2a0',scale:1.4},{color:'#fff9e7',scale:1}],{duration:610,easing:'ease-out'});
   field.classList.toggle('dusk',Meet.evening(game));
+  const events=Object.values(Meet.ways.profile(game).runs).filter(r=>r.steps[0]==='crossroads');
+  const event=events.at(-1);
+  field.dataset.event=event?['rain','festival','market'][event.lot]:'';
   $('tomorrow').hidden=!Meet.evening(game);
   line.hidden=!task;
   if(task){
@@ -217,14 +241,28 @@
   if(Math.abs(dx)>Math.abs(dy))return dx>0?1:3;
   return dy>0?0:2;
  }
+ let poseFrame='',depth=-1;
  function paintPlayer(moving){
-  xy(hero,player);hero.style.zIndex=Math.round(player.y)+1;
+  hero.style.translate=player.x+'px '+player.y+'px';
+  const z=Math.round(player.y)+1;
+  if(z!==depth){depth=z;hero.style.zIndex=z}
   const frame=moving?[0,1,2,1][Math.floor(walked/15)%4]:1;
-  avatar.style.backgroundPosition=(frame*50)+'% '+(facing*100/3)+'%';
+  const pos=(frame*50)+'% '+(facing*100/3)+'%';
+  if(poseFrame!==pos){poseFrame=pos;avatar.style.backgroundPosition=pos}
+ }
+ // No permanent JS loop. A sleeping clock must not turn idle time into movement.
+ let frameId=null,walking=false;
+ function requestStep(){
+  if(frameId!==null||box.open||document.hidden)return;
+  if(!prev)prev=performance.now();
+  frameId=requestAnimationFrame(tick);
  }
  function stop(){
+  if(frameId!==null)cancelAnimationFrame(frameId);
+  frameId=null;prev=0;walking=false;
   path=[];target='';visitPath='';destination.hidden=true;
   keys.clear();releasePad();paintPlayer(false);
+  if(dirty)save();
  }
  function moveTo(point,id=''){
   if(box.open)return;
@@ -233,6 +271,7 @@
   if(!path.length)return;
   target=id;destination.hidden=!!id;
   xy(destination,path.at(-1));
+  requestStep();
  }
  function seek(id,route=''){
   const p=anchors.get(id);if(!p)return;
@@ -247,11 +286,12 @@
   const d=Math.hypot(dx,dy),value=d<6?0:Math.min(1,d/31);
   axis={x:dx/(d||1)*value,y:dy/(d||1)*value};
   stick.style.transform='translate('+axis.x*25+'px,'+axis.y*25+'px)';
+  if(value)requestStep();
  }
  function press(e){
   if(pointer||box.open||!e.isPrimary||e.button!==0)return;
   stop();toast('');
-  const isPad=e.currentTarget===pad,rect=pad.getBoundingClientRect();
+  const isPad=e.currentTarget===pad,rect=isPad&&pad.getBoundingClientRect();
   pointer={id:e.pointerId,x:isPad?rect.left+rect.width/2:e.clientX,y:isPad?rect.top+rect.height/2:e.clientY,
    idAtTap:e.target.closest('.resident')?.dataset.id,drag:isPad};
   e.currentTarget.setPointerCapture(e.pointerId);
@@ -286,7 +326,7 @@
   if(direction){
    e.preventDefault();
    if(!keys.size){stop();toast('');stage.focus({preventScroll:true})}
-   keys.add(direction);
+   keys.add(direction);requestStep();
   }else if(!e.repeat){
    if(key==='escape'){stop();panel('menu')}
    if(key==='m')panel('map');
@@ -297,9 +337,9 @@
   }
  });
  window.addEventListener('keyup',e=>keys.delete(directions[e.key.toLowerCase()]));
- window.addEventListener('blur',()=>{stop();save()});
- document.addEventListener('visibilitychange',()=>{prev=0;if(document.hidden){stop();save()}});
- window.addEventListener('pagehide',save);
+ window.addEventListener('blur',stop);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('pagehide',stop);
  function follow(step){
   let reached='';
   while(path.length&&step>0){
@@ -319,13 +359,15 @@
   }
   return reached;
  }
- let walking=false;
  function tick(time){
+  frameId=null;
+  if(box.open||document.hidden){stop();return}
   // Handle slow frames in short steps so the player can't skip an encounter.
-  let elapsed=prev?Math.min(path.length ? .8 : .14,(time-prev)/1000):0;prev=time;
-  while(elapsed>0&&!box.open&&!document.hidden){
+  let elapsed=clamp((time-prev)/1000,0,path.length ? .8 : .14);prev=time;
+  const duration=elapsed;
+  let moved=false,reached='';
+  while(elapsed>0&&!reached&&(keys.size||axis.x||axis.y||path.length)){
    const delta=Math.min(.05,elapsed);elapsed-=delta;
-   let reached='';
    const old=player;
    if(keys.size||axis.x||axis.y){
     const dx=keys.size?Number(keys.has('r'))-Number(keys.has('l')):axis.x;
@@ -333,7 +375,7 @@
     const step=delta*178/Math.max(1,Math.hypot(dx,dy));
     player=Roads.move(old,dx*step,dy*step);
     if(dx||dy)facing=look(dx,dy);
-   }else if(path.length)reached=follow(delta*(target&&D.done(game,'survey')?295:203));
+   }else if(path.length)reached=follow(delta*(visitPath==='way-courier'?394:target&&(D.done(game,'survey')||visitPath.startsWith('way-'))?295:203));
    const d=distance(old,player);
    if(d>.001){
     if(Math.floor((walked+d)/34)!==Math.floor(walked/34)){
@@ -344,7 +386,7 @@
       puff.addEventListener('animationend',()=>puff.remove(),{once:true});
      }
     }
-    walked+=d;dirty=true;
+    walked+=d;dirty=true;moved=true;
     if(!game.guest&&!Meet.evening(game)){
      const id=Meet.encounter(game,player,Math.random(),target);
      if(id){
@@ -355,21 +397,29 @@
       }
      }
     }
-    updateNear();
-   }else if(dirty)save();
-   if(d||walking||reached)paintPlayer(d>.001);
-   if(d||walking||reached)camera(reduced||!d||reached?1:1-Math.exp(-delta*14));
-   walking=d>.001;
-   if(reached)converse(reached);
+   }
   }
-  requestAnimationFrame(tick);
+  // Only the final position of a long frame needs to reach the DOM.
+  const active=keys.size||axis.x||axis.y||path.length;
+  if(moved)updateNear();
+  if(moved||walking||reached){
+   walking=!!active&&moved;
+   paintPlayer(walking);
+   camera(reduced||!walking?1:1-Math.exp(-duration*14));
+  }
+  if(!active||reached)prev=0;
+  if(dirty&&(!active||!moved))save();
+  if(reached)converse(reached);
+  else if(active)requestStep();
  }
 
  const btn=(what,text,hint='',cls='')=>'<button class="'+cls+'" data-op="'+what+'">'+text+(hint?'<span>'+hint+'</span>':'')+'</button>';
  const nearby=id=>anchors.has(id)&&distance(player,anchors.get(id))<=92;
  const life=createMichiUI({state:()=>game,display,btn,face,go:seek,draw,sound:chime,label,nearby,place:speaker});
  const book=createEmakiUI({state:()=>game,display,btn,face,go:seek,draw,sound:chime,label,nearby,place:speaker});
+ const ways=createWaysUI({state:()=>game,display,btn,face,go:seek,draw,label,nearby,place:speaker,prompt:book.prompt,sound:name=>Oto.play(name)});
  function display(id,title,body,speaking=false,back=false){
+  box.dataset.view=id;
   box.classList.toggle('scroll',id==='scroll');
   stop();toast('');shown=id;
   $('heading').innerHTML=title;
@@ -385,7 +435,7 @@
   shown='';camera(1);stage.focus({preventScroll:true});
  }
  function say(id,text,buttons='',title=''){
-  const name=label(id),role=people[id]?.job||spots[id].where;
+  const name=label(id),role=Meet.ways.companion(game,id).split('　')[0]||people[id]?.job||spots[id].where;
   display('talk',title||name+'<small>'+role+'</small>','<div class="say">'+face(id,'avatar')+'<p>'+text+'</p></div>'+buttons,true);
  }
  const pairNames=j=>people[j.from].name+'と'+people[j.to].name;
@@ -402,6 +452,9 @@
   const first=!game.met.includes(id);
   const r=Meet.speak(game,id);
   if(!r)return;
+  if(route.startsWith('pupil-')){ways.referral(route.slice(6),true);return}
+  if(route.startsWith('ref-')){ways.referral(route.slice(4));return}
+  if(route.startsWith('way-')){draw();ways.show(route.slice(4),id);return}
   if(route==='emaki'&&book.target()===id){draw();book.arrive(id);return}
   if(route&&life.at(id).includes(route)){draw();life.work(route,id);return}
   const j=r.finish;
@@ -420,7 +473,7 @@
   }
   const returning=game.guest?.returning&&game.guest.id===id&&!Y.sale(game);
   if(returning)actions=btn('go:stall','団子を一本、作りに行く','›','main')+actions;
-  actions+=book.at(id)+life.at(id).map(k=>life.sign(k,id)).join('');
+  actions+=book.at(id)+ways.at(id)+life.at(id).map(k=>life.sign(k,id)).join('');
   if(!actions)actions=btn('close','またね');
   say(id,returning&&r.options?'表通りで団子を一本頼むよ。仕事の話もあるんだ。':r.line,actions);
   draw();if(first)chime();
@@ -444,7 +497,8 @@
   const summary=gift?pairNames(j)+'に縁ができた':'手間賃　＋'+h.earned+'文';
   const canOpen=!Y.owned(game)&&Y.cost(game)<=game.coin;
   const invite=Y.sale(game)&&!canOpen?'':btn('go:stall','夕暮れの団子屋へ',canOpen?'開店できる':Y.owned(game)?'商い':'手伝い');
-  say(id,Meet.reply(game,h),book.prompt()+life.newWork(h.id)+btn('morning','翌朝へ','›','main')+invite+btn('close','夕暮れの町を歩く'),summary);
+  const tip=Meet.ways.tomorrow(game,h);
+  say(id,Meet.reply(game,h),(tip?'<div class="venture-note">'+tip+'</div>':'')+book.prompt()+life.newWork(h.id)+btn('morning','翌朝へ','›','main')+invite+btn('close','夕暮れの町を歩く'),summary);
  }
  function morning(){
   if(!Meet.next(game))return;
@@ -456,14 +510,19 @@
    paintPlayer(false);
   }
   closeBox();draw();chime();
-  if(j){
+  const returning=ways.ventures().find(v=>v.mode==='return'||v.action==='crossroads');
+  if(returning){
+   toast(label(returning.at)+'「'+returning.title+'の件で、ちょいといいかい？」',4200);
+  }else if(j){
    toast(j.study?(j.to==='osumi'?'茶屋で源太とお澄が芋粥を配っている。':'井戸端でお澄と源太が種芋を守っている。'):speaker(j.to).where+'で'+pairNames(j)+'が一緒に働いている。',4300);
   }else if(D.log(game,'study').length===3&&D.harvest(game)){
    toast('芋が掘れた。お澄と二つの畑を比べよう。',4000);
   }else if(last?.day===game.day-1){
    const to=jobs[last.id].to;
    toast(Meet.offers(game,to).length?label(to)+'が、またあんたに頼みたいって。':'新しい朝。今日は誰に会おう？',3200);
-  }else toast('風の気持ちいい朝だ。');
+  }else {const v=ways.ventures().find(x=>x.mode==='start');
+   toast(v?label(v.at)+'「たろう、新しい話があるんだ」':'風の気持ちいい朝だ。',v?4000:2600);
+  }
  }
  const flavors=['桜','白','草'];
  const levelName=['屋台の手伝い','たろうの団子屋','評判の団子屋','花の名物屋台'];
@@ -576,7 +635,7 @@
    '<p class="small">赤が現在地。会いたい人を選んで歩こう。</p>'+
    (unheard()?btn('go:'+game.guest.id,'呼んでいた'+label(game.guest.id)+'のところへ','›'):'')+
    (goal?btn('go:'+goal,'今の頼み　'+label(goal)+'へ','›','main'):'')+
-   book.hint()+life.hints()+request+
+   ways.hints()+ways.ventures().filter(v=>v.mode!=='continue').map(ways.ventureCard).join('')+book.hint()+life.hints()+request+
    '<div class="townsfolk">'+btn('go:stall',cartPicture(Y.level(game))+'<div>団子屋台<small>表通り　'+(Y.sale(game)?'済':Y.owned(game)?'商い':'手伝い')+'</small></div>')+roster().map(id=>btn('go:'+id,face(id)+'<div>'+label(id)+
     '<small>'+speaker(id).where+(Meet.offers(game,id).length?'　頼み':'')+'</small></div>')).join('')+'</div>';
  }
@@ -589,15 +648,18 @@
    return '<section class="log">'+h.day+'日目　'+j.title+'<b>'+face(j.from)+label(j.from)+(isPair?' × ':' → ')+face(j.to)+label(j.to)+'</b>'+
     '<p class="small">'+(isPair?'二人で続ける縁':'手間賃 '+h.earned+'文')+'　'+Meet.reply(game,h)+'</p></section>';
   }).join('');
-  return header+shopSummary()+(game.met.length?list:'<p>気になる人に声をかけよう。</p>')+current+log;
+  const built=Object.values(Meet.ways.profile(game).ventures);
+  const connections=built.length?'<h2>町に残した仕事</h2><div class="venture-list">'+built.map(v=>
+   '<div class="venture-note"><strong>'+v.name+'</strong>'+(v.friend?'　'+label(v.friend)+'の紹介':'')+(v.legacy==='cash'?'・稼ぎ＋2文':v.legacy==='give'?'・人助け＋2文':'')+'<div class="chain">'+btn('go:'+v.host,face(v.host)+label(v.host))+btn('go:'+v.partner,face(v.partner)+label(v.partner))+(v.pupil?btn('go:'+v.pupil,face(v.pupil)+label(v.pupil),v.turn==='together'?'共同':v.turn==='apart'?'独立':v.bond==='shareRoof'?'相棒':'好敵手'):'')+'</div></div>').join('')+'</div>':'';
+  return header+shopSummary()+connections+(game.met.length?list:'<p>気になる人に声をかけよう。</p>')+current+log;
  }
  function panel(id){
   if(id==='menu'){
    display(id,'町を歩けば',
-    btn('ledger','縁の帳面',game.met.length+'人')+btn('paths','身を立てる道','›')+book.entry()+btn('map','町絵図','›')+
+    btn('ledger','縁の帳面',game.met.length+'人')+btn('ways','身を立てる道','八つの生き方')+book.entry()+btn('map','町絵図','›')+
     (game.active?btn('cancel','頼みを返す'):!Meet.evening(game)?btn('rest','今日は休む','翌朝へ'):btn('morning','翌朝へ','›'))+
     btn('sound','足音と効果音',sound?'入':'切')+
-    '<details><summary>遊び方</summary><p>道を押して歩き、人を押して話す。押したまま指を動かしても歩けます。町絵図からも人に会いに行けます。</p><p>PCは矢印・WASDで移動、E・スペースで会話、Mで町絵図、Escで開閉。</p><p>一日一件。銭をもらうか、人を結ぶかは届け先で決めます。道で呼び止められたら、声の主を探してみましょう。</p><p>表通りの団子屋台は毎日一串。仕事の途中でも寄れます。自分の店を持つには20文。結んだ縁一組につき、10文ずつ助けてもらえます。</p></details>'+
+    '<details><summary>遊び方</summary><p>道を押して歩き、人を押して話す。押したまま指を動かしても歩けます。町絵図からも人に会いに行けます。</p><p>PCは矢印・WASDで移動、E・スペースで会話、Mで町絵図、Escで開閉。</p><p>町の頼みは一日一件。「身を立てる道」の八つの役目はそれぞれ一日一回、掛け持ちできます。銭をもらうか、人を結ぶかは届け先で決めます。道で呼び止められたら、声の主を探してみましょう。</p><p>表通りの団子屋台は毎日一串。仕事の途中でも寄れます。自分の店を持つには20文。結んだ縁一組につき、10文ずつ助けてもらえます。</p></details>'+
     '<p id="saveState" role="status" class="small">'+(storeOK?'このブラウザに自動保存中。ほかの試作とは別の記録です。':saveError)+'</p>'+
     btn('reset','最初から遊ぶ','','danger')+'<p class="small">OH！EDO！　／　birdman studio</p>');
   }
@@ -621,7 +683,7 @@
   const b=e.target.closest('[data-op]');
   if(!b||!b.isConnected||!box.open)return;
   const [cmd,id]=b.dataset.op.split(':');
-  if(book.act(cmd,id,shown)||life.act(cmd,id,shown))return;
+  if(ways.act(cmd,id,shown)||book.act(cmd,id,shown)||life.act(cmd,id,shown))return;
   if(cmd==='search'&&shown==='paths'){
    closeBox();
    if(Meet.evening(game)){toast('明朝、井戸の小路で待ってみよう。');return}
@@ -660,7 +722,7 @@
  });
  box.addEventListener('cancel',e=>{e.preventDefault();closeBox()});
  window.addEventListener('resize',resize);
- for(let i=0;i<16;i++){
+ if(!reduced)for(let i=0;i<16;i++){
   const leaf=document.createElement('i');
   leaf.style.cssText='left:'+((i*41)%115)+'%;animation-duration:'+(10+i%7)+'s;animation-delay:-'+(i*1.73)+'s';
   $('petals').append(leaf);
@@ -677,5 +739,4 @@
  resize();draw();paintPlayer(false);
  if(!storeOK)toast(saveError,4200);
  else if(!game.met.length)toast('道を押して歩く　人を押して話す',5200);
- requestAnimationFrame(tick);
 })();

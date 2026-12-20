@@ -1,7 +1,6 @@
 /* 町を歩けば */
 :root{
  --night:#132e41;--red:#ad3726;--ink:#182e3c;--cream:#fff9e9;--gold:#ffd890;
- --street:url(art/lanes.webp);--faces:url(art/neighbors.webp);--player:url(art/runner.webp);--cat:url(art/mike.webp);
  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
  --t:max(12px,env(safe-area-inset-top));--b:max(18px,env(safe-area-inset-bottom));
  --l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));
@@ -17,7 +16,8 @@ h1,h2,p{margin:0}
 #field{isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none;height:100%;height:100dvh}
 #stage{outline:none;cursor:crosshair}
 #world{position:absolute;top:0;left:0;width:1536px;height:1024px;transform-origin:0 0;will-change:transform}
-#town{position:absolute;inset:0;background:var(--street) center/cover}
+#town,#chart,.survey-map{background-image:url(art/lanes.webp)}
+#town{position:absolute;inset:0;background-position:center;background-size:cover}
 #shade,#petals{pointer-events:none}
 #shade{background:linear-gradient(#09182740,transparent 14%,transparent 84%,#15233255);box-shadow:inset 0 0 55px #0d213328}
 #petals i{position:absolute;top:-22px;width:6px;height:10px;background:#ffe0e5;border-radius:80% 2% 80% 24%;box-shadow:0 1px 3px #a629421c;opacity:.93;animation:fall 14s linear infinite}
@@ -25,9 +25,9 @@ h1,h2,p{margin:0}
 #hero,.resident{position:absolute;left:0;top:0;width:var(--size,92px);height:var(--size,92px);isolation:isolate;overflow:visible;transform:translate(-50%,-100%);cursor:pointer}
 #hero{--size:99px;pointer-events:none}
 body:has(#box.speaking[open]) #hero b{visibility:hidden}
-#hero i,.resident .sprite,.face{display:block;background:var(--faces) var(--col) var(--row)/300% 300% no-repeat;width:100%;height:100%}
+#hero i,.resident .sprite,.face{display:block;background:url(art/neighbors.webp) 0 0/300% 300% no-repeat;background-position:var(--col,0%) var(--row,0%);width:100%;height:100%}
 .resident .sprite,#hero i{position:relative;filter:drop-shadow(0 2px 1px #3118054d)}
-#hero i{background:var(--player) 50% 0/300% 400% no-repeat}
+#hero i{background:url(art/runner.webp) 50% 0/300% 400% no-repeat}
 #hero:before,.resident:before{content:"";position:absolute;bottom:-5%;left:22%;width:56%;height:14%;background:#54361762;border-radius:50%;filter:blur(2px)}
 #hero:after{content:"";position:absolute;inset:auto 12% -8% 12%;height:18%;border:3px solid #fff9d9;box-shadow:0 0 0 2px #ce4723,0 1px 7px #8e4511aa;background:#ffc74a77;border-radius:50%;z-index:-1}
 #hero b{position:absolute;width:12px;height:12px;top:-12px;left:43%;background:#e74928;box-shadow:0 0 0 2px white,2px 2px 7px #21213a50;transform:rotate(45deg)}
@@ -41,7 +41,7 @@ body:has(#box.speaking[open]) #hero b{visibility:hidden}
 .resident .call.aim{background:#a62e1f;color:white;border-color:#fff0bf}
 .resident .call.partner{background:#18695e;color:white;border-color:#fff0bf}
 .resident .call.quiet{font:bold 19px/1 system-ui;padding:1px 9px 6px}
-.resident[data-id="cat"] .sprite{background:var(--cat) 0 0/300% 100% no-repeat}
+.resident[data-id="cat"] .sprite{background:none 0 0/300% 100% no-repeat}
 .resident .parcel{position:absolute;bottom:5%;left:20%;width:60%;height:84%;background:#fff6dc;border:3px solid #693d28;box-shadow:2px 2px 3px #53260c44;transform:rotate(14deg);display:grid;place-items:center;font:900 20px/1 var(--serif);writing-mode:vertical-rl;letter-spacing:.05em}
 .resident[data-id="silk"] .parcel{background:repeating-linear-gradient(135deg,#f9d1cd 0 7px,#fedc95 7px 13px);border-radius:10px}
 #destination{position:absolute;width:33px;height:15px;border:3px solid #fff6d7;background:#cf491f88;box-shadow:0 0 0 2px #a63e14cc;border-radius:50%;transform:translate(-50%,-50%);animation:pulse .7s ease-in-out infinite alternate}
@@ -109,7 +109,7 @@ h2{font:700 17px/1.5 var(--serif)}
 summary{display:flex;align-items:center;color:#13615a;min-height:44px;cursor:pointer;font-weight:700}
 summary:before{content:"▸";margin-right:6px}
 details[open] summary:before{content:"▾"}
-#chart{position:relative;aspect-ratio:3/2;background:var(--street) center/cover;border-radius:9px;overflow:hidden;border:1px solid #a78954}
+#chart{position:relative;aspect-ratio:3/2;background-position:center;background-size:cover;border-radius:9px;overflow:hidden;border:1px solid #a78954}
 #chart i{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border:2px solid #fffbdf;border-radius:50%;background:#104b50;box-shadow:0 1px 4px #140b00}
 #chart .here{background:#cb321b;width:18px;height:18px}
 #chart .mark{background:#ffbd1e;width:17px;height:17px;border-color:#633e0d}
@@ -233,7 +233,7 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#world .ripple,.resident .sprite,.resident .call.new,.resident .call.aim,.fresh{animation:none}#world .light,#town{transition:none}}
 
 /* The prints, a bolt of cloth and the actual street plan all come back as keepsakes. */
-.woodcut{display:block;flex:none;width:100%;aspect-ratio:3/2;border-radius:5px;background:url(art/michi.webp) 0 0/200% 200% no-repeat}
+.woodcut{display:block;flex:none;width:100%;aspect-ratio:3/2;border-radius:5px;background:0 0/200% 200% no-repeat}
 .woodcut.child{background-position:100% 0}
 .woodcut.survey{background-position:0 100%}
 .woodcut.kinu{background-position:100% 100%}
@@ -261,7 +261,7 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
 #body .prints button small{font-size:14px}
 .directions{grid-template-columns:repeat(4,1fr)}
 #body .directions button{justify-content:center;background-color:#19615e;color:white}
-.survey-map{position:relative;aspect-ratio:3/2;background:var(--street) center/cover;border-radius:6px;overflow:hidden;width:min(100%,50vh);margin:auto;box-shadow:0 2px 3px #33150840}
+.survey-map{position:relative;aspect-ratio:3/2;background-position:center;background-size:cover;border-radius:6px;overflow:hidden;width:min(100%,50vh);margin:auto;box-shadow:0 2px 3px #33150840}
 .trace{position:absolute;width:100%;height:100%;left:0;top:0;pointer-events:none}
 .survey-map .inset{position:absolute;top:5%;right:4%;width:33%;rotate:5deg;outline:3px solid var(--cream);box-shadow:0 2px 6px #150800}
 .shop-print{position:absolute;width:70px;pointer-events:none;transform:translate(-50%,-55%);border:3px solid #fff4d2;box-shadow:0 0 0 4px #62351a,0 4px 6px #250d02}
@@ -289,7 +289,6 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
  #body .entry small{margin-top:1px}
  #body .survey-map{width:min(100%,37vh)}
 }
-.woodcut:is(.study,.harvest,.share,.store){background-image:url(art/imobatake.webp)}
 .woodcut.harvest{background-position:100% 0}
 .woodcut.share{background-position:0 100%}
 .woodcut.store{background-position:100% 100%}
@@ -300,8 +299,7 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
 @media(max-height:450px){.potatoes{height:45px}.prints.harvest{gap:5px}}
 
 /* 人生絵巻　四季の絵と町に残った四場面 */
-.scroll-art{position:relative;aspect-ratio:3/2;background:url(art/emaki.webp) var(--x,0%) var(--y,0%)/200% 200% no-repeat;overflow:hidden}
-.scroll-art.inheritance{background-image:url(art/nokoru.webp)}
+.scroll-art{position:relative;aspect-ratio:3/2;background:var(--x,0%) var(--y,0%)/200% 200% no-repeat;overflow:hidden}
 .quadrant1,.quadrant3{--x:100%}
 .quadrant2,.quadrant3{--y:100%}
 #body .scroll-link{padding:5px 12px 5px 5px;justify-content:flex-start;gap:12px;font:800 17px/1.35 var(--serif);border-color:#c0924a;background:#fff4d9}
@@ -348,3 +346,128 @@ body:has(#box[open]) .resident .call.quiet{visibility:hidden}
  .inscription{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){.scroll-art i{display:none;animation:none}}
+
+/* Eight careers. Both illustrations are divided into four 3:2 scenes. */
+.role-art{display:block;aspect-ratio:3/2;background:var(--rx,0%) var(--ry,0%)/200% 200% no-repeat;flex:none}
+.role-art:is(.rpic1,.rpic3,.rpic5,.rpic7){--rx:100%}
+.role-art:is(.rpic2,.rpic3,.rpic6,.rpic7){--ry:100%}
+#box[data-view=ways]{width:min(94vw,580px)}
+.role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#body button.role-tile{position:relative;isolation:isolate;display:block;overflow:hidden;color:#fff;padding:0;border:1px solid #ae824b;background:#142633}
+.role-tile .role-art{width:100%;transition:transform .25s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.role-tile:hover .role-art{transform:scale(1.07)}}
+.role-tile strong,.role-scene b{position:absolute;inset:auto 0 0;display:block;line-height:1.1;background:linear-gradient(transparent,#071626ad 44%,#081828f0);padding:18% 9px 7px;font:800 clamp(16px,4.8vw,21px)/1.28 var(--serif);color:white;letter-spacing:.06em;text-shadow:0 2px 3px #041322}
+#body .role-tile strong small{color:#ffebbe;letter-spacing:.02em;font:600 clamp(11px,3vw,13px)/1.4 system-ui}
+.role-tile em{position:absolute;right:7px;top:7px;border:1px solid #fff0c4;background:#a93221;padding:1px 5px;font:800 15px var(--serif);outline:2px solid #a93221;rotate:5deg}
+#body button.role-link{padding:4px 10px 4px 5px;justify-content:flex-start;background:#fff6df;border-color:#cfaa6b;gap:10px}
+.role-link .role-art{width:60px;border-radius:5px}
+#body .role-link b{font:700 16px/1.38 var(--serif)}
+#body button.crafts{min-height:44px;font-size:15px}
+.role-scene{position:relative;overflow:hidden;border-radius:9px;width:100%;align-self:start}
+.role-scene .role-art{width:100%}
+.role-scene b{padding:13% 14px 10px;font-size:clamp(18px,5vw,24px)}
+#box:is([data-view=way],[data-view=wayDone]) #body:has(.way-play){padding:0;gap:0}
+#box #body:has(.way-play) .role-scene{border-radius:0}
+.way-play,.way-options{display:grid;gap:8px}
+.way-play{padding:14px;align-content:start}
+.way-play>p,#box[data-view=dossier] #body>p{font:650 17px/1.6 var(--serif);overflow-wrap:anywhere;line-break:strict}
+#body .way-choice{display:block;text-align:center;border-color:#c39a5a;font:750 17px/1.36 var(--serif);padding:8px}
+#body .way-choice span{display:block;font:600 13px/1.5 system-ui;white-space:normal}
+.way-options.inline{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#body .inline .way-choice{padding-inline:3px}
+#body .way-choice:active{background:#ffe4ac}
+.way-reward,.way-play .retry{color:#9c381e}
+.way-reward{font:800 17px/1.5 var(--serif)}
+.proof-strip,.way-clues{display:flex;justify-content:center;gap:8px}
+.proof-strip>b,.way-clues>div{flex:1;background:#f1e8d2;color:#735536;border:1px dashed #afa27f;text-align:center;border-radius:6px;padding:5px;font-size:14px}
+.proof-strip .found,.way-clues>div{background:#fff8e9;color:#28655a;border:2px solid #608e79}
+.way-clues b{display:block;font:800 18px/1.5 var(--serif)}
+.way-houses>div,.way-seal{display:flex;align-items:center;gap:9px;padding:5px 12px;background:#f4ead2;border-bottom:1px solid #d7bb87}
+.way-houses i{width:20px;height:20px;background:#b24e27;clip-path:polygon(50% 0%,100% 36%,90% 36%,90% 100%,60% 100%,60% 61%,40% 61%,40% 100%,10% 100%,10% 36%,0% 36%)}
+.way-houses span{margin-left:auto}
+.way-seal{justify-content:center;background:#fff0ca;color:#8c351c;font:700 17px var(--serif)}
+.way-seal b{border:2px solid #b33d28;outline:1px solid #b33d28;outline-offset:2px;border-radius:50%;padding:0 5px;line-height:30px;rotate:-8deg}
+.dojo-board{position:absolute;z-index:460;pointer-events:none;writing-mode:vertical-rl;letter-spacing:.1em;padding:7px 2px;font:900 19px var(--serif);border:3px double #5a3111;border-radius:3px;color:#4b2213;background:#e6b56d;box-shadow:0 3px 5px #20191588;rotate:2deg}
+@media(min-width:560px){
+ #box[data-view=ways]{width:min(94vw,850px)}
+ .role-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:360px),(max-height:690px){
+ .role-grid{gap:5px}
+ #box[data-view=ways] #body{gap:6px;padding:8px}
+ #body .role-tile strong{padding:21% 5px 4px}
+ .way-play{padding:10px 12px;gap:6px}
+ .way-play>p,#box[data-view=dossier] #body>p,#body .way-choice{font-size:15px;line-height:1.42}
+ #body .way-choice{min-height:44px;padding:5px 8px}
+ #body .role-link{gap:6px}
+ #body .role-link b{font-size:15px}
+ .role-link .role-art{width:48px}
+}
+@media(max-height:540px) and (min-width:570px){
+ #box:has(.way-play),#box[data-view=dossier]{width:min(94vw,850px)}
+ #box #body:has(.way-play),#box[data-view=dossier] #body{grid-template-columns:45% 1fr;align-items:start}
+ #box .role-scene{position:sticky;top:52px}
+ #box[data-view=dossier] .role-scene{grid-row:1/10}
+ #box .role-tile strong{padding-top:8%}
+}
+@media(max-height:450px) and (min-width:560px){
+ #box[data-view=ways]{width:min(94vw,178dvh)}
+ #box[data-view=ways] #body{gap:5px;padding:6px 8px}
+ #body .role-tile strong{font-size:16px;line-height:1.05}
+ #body .role-tile strong small{font-size:12px}
+}
+
+/* 0.9: joint ventures become small, permanent details in the town. */
+.venture-sign{position:absolute;z-index:2;display:block;isolation:isolate;width:max-content;min-width:88px;transform:translateX(-50%);pointer-events:none;font-style:normal;--cloth:#304752;--cloth-seam:#23333b;--sign-edge:#533419;--sign-ink:#4d2e1d;--sign-wood:#d9b17e;--emblem:#e8d8ac}
+.venture-sign.v-dojo{--cloth:#80443a;--cloth-seam:#5a2827;--sign-wood:#d9b981;--emblem:#f1cd9d}
+.venture-sign.v-monk{--cloth:#67765c;--cloth-seam:#43533e;--sign-wood:#e0c18b;--emblem:#eee2bd}
+.venture-sign>b{position:relative;z-index:1;display:block;padding:2px 6px 3px;border:3px double var(--sign-edge);border-radius:2px;background:linear-gradient(96deg,#fff3ce20,#79512c15 48%,#fff3ce18),var(--sign-wood);box-shadow:0 2px 4px #2c211b99;color:var(--sign-ink);text-align:center;white-space:nowrap;letter-spacing:.03em;font:900 17px/1.15 var(--serif)}
+.venture-sign>i{position:relative;display:block;width:90%;height:21px;margin:-1px auto 0;transform-origin:50% 0;border-top:2px solid var(--sign-edge);background:repeating-linear-gradient(90deg,var(--cloth) 0,var(--cloth) calc(33.333% - 2px),var(--cloth-seam) calc(33.333% - 2px),#201a1800 calc(33.333% - 1px),#201a1800 33.333%);filter:drop-shadow(0 2px 1px #2c211b77);animation:venture-cloth 5.6s ease-in-out infinite}
+.venture-sign>i::after{content:"";position:absolute;top:5px;left:calc(50% - 5px);width:10px;height:10px;border:1.5px solid var(--emblem);border-radius:50%;opacity:.82}
+.venture-sign.v-dojo>i{animation-delay:-1.7s}
+.venture-sign.v-dojo>i::after{border-radius:1px;transform:rotate(45deg);width:8px;height:8px;left:calc(50% - 4px)}
+.venture-sign.v-monk>i{animation-delay:-3.2s}
+.venture-sign.v-monk>i::after{border-radius:50% 0 50% 0;transform:rotate(-45deg)}
+@keyframes venture-cloth{0%,100%{transform:skewX(-1deg) scaleY(.99)}50%{transform:skewX(3deg) scaleY(.92)}}
+
+/* Optional, compact catalogue for the venture dialogue; no extra artwork loaded. */
+.venture-list{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+#body button.venture-card{justify-content:flex-start;gap:10px;min-width:0;min-height:50px;padding:5px 10px 5px 5px;background:#fff6e4;border-color:#ccaf7d}
+.venture-card :is(.role-art,.face){flex:0 0 60px;width:60px;border-radius:5px;overflow:hidden}
+.venture-card .venture-copy{flex:1;min-width:0;display:grid;gap:2px}
+#body .venture-card b{font:700 16px/1.3 var(--serif);display:block}
+#body .venture-card small{font-size:12px;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+#body .venture-card span{margin:0;white-space:normal;color:inherit}
+#body .venture-card span:last-child:not(.venture-copy):not(.role-art):not(.face){font-size:12px}
+.venture-note{padding:9px 11px;border-left:3px solid #ac8258;border-radius:3px 7px 7px 3px;background:#efe1c9;color:#6b4a31;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:360px),(max-height:500px){
+ .venture-list{gap:5px}
+ #body button.venture-card{gap:7px;padding:4px 8px 4px 4px;min-height:44px}
+ .venture-card :is(.role-art,.face){flex-basis:48px;width:48px}
+ #body .venture-card b{font-size:15px}
+ .venture-note{padding:6px 8px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.venture-sign>i{animation:none}}
+
+/* Optional artwork */
+.resident[data-id="cat"] .sprite{background-image:url(art/mike.webp)}
+.woodcut{background-image:url(art/michi.webp)}
+.scroll-art{background-image:url(art/emaki.webp)}
+.role-art{background-image:url(art/nariwai.webp)}
+.woodcut:is(.study,.harvest,.share,.store){background-image:url(art/imobatake.webp)}
+.scroll-art.inheritance{background-image:url(art/nokoru.webp)}
+.role-art:is(.rpic4,.rpic5,.rpic6,.rpic7){background-image:url(art/sabaki.webp)}
+.venture-sign:is(.seal-cash,.seal-give)>b::after{content:"";position:absolute;right:-10px;top:-9px;width:17px;height:17px;border:2px solid #fff1be;border-radius:50%;box-shadow:0 1px 3px #3a1a0f99;background:radial-gradient(circle,#fff4ba 16%,#bc7b21 18% 48%,#ffe191 50% 65%,#935421 67%)}
+.venture-sign.seal-give>b::after{background:radial-gradient(circle at 34% 50%,transparent 20%,#ffedc2 22% 29%,transparent 31%),radial-gradient(circle at 66% 50%,transparent 20%,#ffedc2 22% 29%,transparent 31%),#a63525}
+/* The event is visible during the walk, even with the conversation folded away. */
+#field[data-event=rain] #shade{background:linear-gradient(#1532534d,#437e9820)}
+#field[data-event=rain] #petals i{background:linear-gradient(transparent,#e5f9ff);border-radius:0;width:1px;height:30px;animation:shower 1.05s linear infinite;animation-duration:1.05s!important;box-shadow:64px 45px #ceebff88,-61px 115px #c8e8fa77,16px 209px #d7f1ff88}
+@keyframes shower{to{transform:translate(-75px,110vh) rotate(6deg)}}
+#field[data-event=festival] .light{opacity:1}
+#field[data-event=festival] #shade{background:linear-gradient(#31134345,#fe8d2920)}
+#field[data-event=festival] #petals i{background:#ffda82;box-shadow:0 0 6px #ff9c2e;filter:none}
+#field[data-event=market] #shade{background:linear-gradient(135deg,#ffcc6836,transparent 60%)}
+#field[data-event=market] #petals i{background:#ffe3a9}
+.venture-sign .crest{position:absolute;top:calc(100% - 20px);left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;border:1px solid #ffedb4;background:#184336;color:#fff1bc;font:900 14px/18px var(--serif);text-align:center}
+.venture-sign .crest.apart{background:#873625}
+@media(prefers-reduced-motion:reduce){#field[data-event=rain] #petals i{animation:none}}

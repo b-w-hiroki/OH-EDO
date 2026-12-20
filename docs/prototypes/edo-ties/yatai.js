@@ -72,11 +72,17 @@ function createYatai(people,jobs,michi){
   return ticket;
  }
  // Replay by day and errand count. A later job cannot finance an earlier shop.
- function replay(s,records){
-  if(records===undefined)return;
+ function replay(s,records=[]){
   if(!Array.isArray(records)||records.length>s.day+1)throw Error('屋台の記録');
   const cursor={market:[],met:s.met.slice(),history:[],coin:10,day:1};
+  // Only funds received before this sale/opening can pay the bill.
+  const pay=s.ways||[];
+  let index=0;
+  function credit(){
+   while(pay[index]?.market===cursor.market.length)cursor.coin+=pay[index++].earned;
+  }
   for(const r of records){
+   credit();
    if(!Number.isInteger(r.day)||r.day<cursor.day||r.day>s.day||
       !Number.isInteger(r.steps)||r.steps<cursor.history.length||r.steps>s.history.length||
       s.history[r.steps-1]?.day>r.day||s.history[r.steps]?.day<r.day)throw Error('屋台の日付');
@@ -93,6 +99,8 @@ function createYatai(people,jobs,michi){
     sell(cursor,r.who,r.called);
    }else throw Error('屋台の記録');
   }
+  credit();
+  if(index!==pay.length)throw Error('商いの前後');
   s.market=cursor.market;
   s.coin=cursor.coin+s.history.slice(cursor.history.length).reduce((n,h)=>n+h.earned,0);
  }

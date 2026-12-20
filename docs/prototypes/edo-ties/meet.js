@@ -46,7 +46,8 @@ const Meet=(()=>{
  const michi=(typeof module==='undefined'?createMichi:require('./michi.js'))();
  const yatai=(typeof module==='undefined'?createYatai:require('./yatai.js'))(people,jobs,michi);
  const emaki=(typeof module==='undefined'?createEmaki:require('./emaki.js'))(jobs,yatai,michi);
- const initial=()=>({day:1,coin:10,met:[],guest:null,active:null,history:[],market:[],michi:[],emaki:[],volumes:[]});
+ const ways=(typeof module==='undefined'?createWays:require('./ways.js'))(people);
+ const initial=()=>({day:1,coin:10,met:[],guest:null,active:null,history:[],market:[],michi:[],emaki:[],volumes:[],ways:[]});
  const evening=s=>s.history.at(-1)?.day===s.day;
  const known=(s,id)=>Object.hasOwn(people,id)&&(!['news','shin'].includes(id)||s.guest?.id===id||s.met.includes(id));
  // A pair that agreed yesterday meets at the customer's door today.
@@ -83,6 +84,8 @@ const Meet=(()=>{
   return s.history.filter(h=>jobs[h.id].to===id).at(-1);
  }
  function title(s){
+  const role=ways.profile(s).title;
+  if(role)return role;
   if(michi.role(s))return michi.role(s);
   const record=s.history, ties=record.filter(h=>h.how==='tie').length;
   if(record.some(h=>h.id==='fair'))return '市の差配人';
@@ -152,6 +155,7 @@ const Meet=(()=>{
    let line=options.length===1?options[0].ask:id==='kuma'?p.first:'たろう、どっちの仕事を頼もうかね？';
    if(s.guest?.id===id&&first)line=p.first+'　'+line;
    if(h&&h.day<s.day&&options[0].requires.length===0)line=from.name+'の紹介だったね。'+line;
+   if(id==='child'||id==='osumi'||id==='kuma')line=ways.memory(s,id,true)||line;
    return {line,options};
   }
   const today=s.history.at(-1);
@@ -171,7 +175,7 @@ const Meet=(()=>{
    (id==='child'?'おいらも芋粥を運ぶよ。一杯ずつ、こぼさずにね。':'今朝も源太と芋粥を配ったよ。あんたのおかげだね。'):
    (id==='child'?'お澄さんと種芋の番だ。春が待ち遠しいなあ。':'ここに源太と種芋を取ってあるよ。次に植えるときの分さ。')};
   if(pair?.from===id)return {line:people[pair.to].name+'と一緒なら、もう大丈夫。お前さんのおかげだよ。'};
-  const memory=michi.memory(s,id);
+  const memory=(ways.profile(s).heat?ways.memory(s,id):'')||ways.ventureTalk(s,id)||ways.memory(s,id)||michi.memory(s,id);
   if(memory)return {line:memory};
   if(h)return {line:h.how==='tie'?from.name+'とは、もう二人でやれるよ。たろうのおかげだね。':from.name+'の使いで来た、たろうだね。'+p.again};
   const tip={osumi:'井戸の源太、桶を抱えて困っていたよ。',otaki:'熊さんが売り先を探していたよ。',kinu:'橋や路地で飛脚を見かけたら、声をかけておくれ。'};
@@ -218,6 +222,7 @@ const Meet=(()=>{
   if(s.active)return false;
   s.day++;s.guest=null;return true;
  }
+ const pack=s=>({...s,ways:ways.pack(s.ways||[])});
  // Only replay valid decisions from local storage. Never use saved labels or balances.
  function resume(raw){
   if(!raw||!Number.isSafeInteger(raw.day)||raw.day<1||raw.day>100000||!Array.isArray(raw.met)||!Array.isArray(raw.history))throw Error('歩みが読めません');
@@ -233,6 +238,7 @@ const Meet=(()=>{
   }
   s.day=raw.day;
   if(raw.guest&&raw.guest.id!==visit(s)?.from&&['shin','news'].includes(raw.guest.id)&&Object.hasOwn(encounters,raw.guest.at))s.guest={id:raw.guest.id,at:raw.guest.at};
+  ways.replay(s,raw.ways,raw.market);
   yatai.replay(s,raw.market);
   michi.replay(s,raw.michi);
   yatai.restoreTips(s);
@@ -246,6 +252,6 @@ const Meet=(()=>{
   }
   return s;
  }
- return {people,spots,jobs,yatai,michi,emaki,invite,canInvite,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,resume};
+ return {people,spots,jobs,yatai,michi,emaki,ways,invite,canInvite,encounters,initial,known,evening,visit,reply,release,position,locate,offers,intro,title,encounter,speak,accept,take,settle,next,pack,resume};
 })();
 if(typeof module!=='undefined')module.exports=Meet;
